@@ -9,6 +9,7 @@ import { Check, Crown, Gift } from "lucide-react";
 import { ChunkyButton } from "@/components/ChunkyButton";
 import { isPremiumActive, premiumDaysLeft } from "@/lib/premium";
 import { loadProfile } from "@/lib/storage";
+import { FxNote } from "@/components/FxNote";
 
 export function ParentPremiumCard() {
   const [premium, setPremium] = useState<boolean | null>(null);
@@ -64,6 +65,7 @@ export function ParentPremiumCard() {
         <Crown className="mt-0.5 h-7 w-7 shrink-0 text-primary" />
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-lg">Kidoz Família Premium — desde 5,00€/mês</h2>
+          <FxNote className="mt-1 text-xs text-muted-foreground" />
           <p className="mt-1 text-sm text-muted-foreground">
             O que o seu filho ganha (e o que você controla) com o plano completo:
           </p>

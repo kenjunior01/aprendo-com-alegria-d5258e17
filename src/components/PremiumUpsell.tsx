@@ -10,6 +10,7 @@ import { Crown, Gift } from "lucide-react";
 import { ChunkyButton } from "@/components/ChunkyButton";
 import { isPremiumActive, premiumDaysLeft } from "@/lib/premium";
 import { loadProfile } from "@/lib/storage";
+import { FxNote } from "@/components/FxNote";
 
 const LAST_SHOWN_KEY = "kidoz-upsell-lesson-last";
 
@@ -81,6 +82,7 @@ export function PremiumUpsell() {
           🔥 — só no Premium, desde <b>5,00€/mês</b>.
         </p>
       )}
+      <FxNote className="mx-auto mt-1 text-center text-xs text-muted-foreground" />
       <div className="mt-4 flex flex-col items-center justify-center gap-2 sm:flex-row">
         {inviteOnly ? (
           <Link to="/convites" className="w-full sm:w-auto">

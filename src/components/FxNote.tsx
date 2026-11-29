@@ -1,0 +1,21 @@
+// FxNote — nota de câmbio local para famílias fora da zona Euro.
+// Mostra "≈ 346 MT/mês na sua moeda local (câmbio de referência · cobrança em €)"
+// automaticamente conforme o país (kidoz-pais → perfil → deteção do browser).
+// Em Portugal (zona €) não renderiza nada — a interface continua limpa.
+// O valor resolve APÓS a hidratação (useEffect) para não divergir do SSR.
+import { useEffect, useState } from "react";
+import { fxEquiv } from "@/lib/payments";
+import { ANUAL_EQUIV_MENSAL } from "@/lib/familyPricing";
+
+export function FxNote({ className = "" }: { className?: string }) {
+  const [equiv, setEquiv] = useState<string | null>(null);
+  useEffect(() => {
+    setEquiv(fxEquiv(ANUAL_EQUIV_MENSAL));
+  }, []);
+  if (!equiv) return null;
+  return (
+    <p className={className || "text-xs text-muted-foreground"}>
+      {equiv}/mês na sua moeda local (câmbio de referência · cobrança em €).
+    </p>
+  );
+}
