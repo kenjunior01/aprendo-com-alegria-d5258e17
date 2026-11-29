@@ -6,22 +6,15 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { PAIS_NOME } from "./fx";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { precoPorAluno } from "@/lib/schoolPricing";
 
 const Input = z.object({
   escola: z.string().min(2).max(80),
   alunos: z.number().int().min(1).max(5000),
-  pais: z.enum(["pt", "mz", "ao", "cv", "br"]).default("pt"),
+  pais: z.enum(["pt", "mz", "ao", "cv", "st", "gw", "za", "br"]).default("pt"),
 });
-
-const PAIS_NOME: Record<string, string> = {
-  pt: "Portugal",
-  mz: "Moçambique",
-  ao: "Angola",
-  cv: "Cabo Verde",
-  br: "Brasil",
-};
 
 const eur = (v: number) => v.toLocaleString("pt-PT", { style: "currency", currency: "EUR" });
 

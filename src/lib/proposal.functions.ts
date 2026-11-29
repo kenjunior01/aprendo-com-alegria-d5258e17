@@ -6,35 +6,17 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { FX_PAG as MOEDA, PAIS_NOME } from "./fx";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { precoPorAluno } from "@/lib/schoolPricing";
 
 const Input = z.object({
   escola: z.string().max(80).default(""),
   alunos: z.number().int().min(1).max(5000),
-  pais: z.enum(["pt", "mz", "ao", "cv", "br"]).default("pt"),
+  pais: z.enum(["pt", "mz", "ao", "cv", "st", "gw", "za", "br"]).default("pt"),
 });
 
 // Moeda local para o equivalente de referência (cobrança continua em EUR).
-const MOEDA: Record<string, { taxa: number; fmt: (v: number) => string; nome: string }> = {
-  pt: { taxa: 1, nome: "euros", fmt: (v) => `${v.toFixed(2).replace(".", ",")} \u20ac` },
-  mz: { taxa: 69, nome: "meticais", fmt: (v) => `${Math.round(v).toLocaleString("pt-PT")} MT` },
-  ao: { taxa: 1000, nome: "kwanzas", fmt: (v) => `${Math.round(v).toLocaleString("pt-PT")} Kz` },
-  cv: { taxa: 110, nome: "escudos", fmt: (v) => `${Math.round(v).toLocaleString("pt-PT")} Esc` },
-  br: {
-    taxa: 6,
-    nome: "reais",
-    fmt: (v) => `R$ ${v.toFixed(2).replace(".", ",")}`,
-  },
-};
-
-const PAIS_NOME: Record<string, string> = {
-  pt: "Portugal",
-  mz: "Moçambique",
-  ao: "Angola",
-  cv: "Cabo Verde",
-  br: "Brasil",
-};
 
 const eur = (v: number) => v.toLocaleString("pt-PT", { style: "currency", currency: "EUR" });
 

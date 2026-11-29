@@ -8,22 +8,15 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { PAIS_NOME } from "./fx";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 const Input = z.object({
   nome: z.string().trim().min(1).max(60).default("Copa Kidoz"),
   modo: z.enum(["mata4", "mata8", "liga"]),
   equipas: z.array(z.string().trim().min(1).max(24)).min(4).max(8),
-  pais: z.enum(["pt", "mz", "ao", "cv", "br"]).default("pt"),
+  pais: z.enum(["pt", "mz", "ao", "cv", "st", "gw", "za", "br"]).default("pt"),
 });
-
-const PAIS_NOME: Record<string, string> = {
-  pt: "Portugal",
-  mz: "Moçambique",
-  ao: "Angola",
-  cv: "Cabo Verde",
-  br: "Brasil",
-};
 
 const MODO_LABEL: Record<string, string> = {
   mata4: "Mata-mata · 4 equipas",

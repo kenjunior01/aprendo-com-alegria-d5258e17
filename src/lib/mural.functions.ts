@@ -6,21 +6,14 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { PAIS_NOME } from "./fx";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 const Input = z.object({
   turma: z.string().trim().min(1).max(40),
   alunos: z.number().int().min(1).max(36),
-  pais: z.enum(["pt", "mz", "ao", "cv", "br"]).default("pt"),
+  pais: z.enum(["pt", "mz", "ao", "cv", "st", "gw", "za", "br"]).default("pt"),
 });
-
-const PAIS_NOME: Record<string, string> = {
-  pt: "Portugal",
-  mz: "Moçambique",
-  ao: "Angola",
-  cv: "Cabo Verde",
-  br: "Brasil",
-};
 
 // Estrela de 5 pontas centrada na origem (espaço SVG, y para baixo,
 // ponta para cima). Desenhada com drawSvgPath — contorno para colorir.

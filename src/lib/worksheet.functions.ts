@@ -32,7 +32,7 @@ const Input = z.object({
     "estudo",
   ]),
   nivel: z.number().int().min(1).max(3),
-  pais: z.enum(["pt", "mz", "ao", "cv", "br"]).default("pt"),
+  pais: z.enum(["pt", "mz", "ao", "cv", "st", "gw", "za", "br"]).default("pt"),
 });
 
 const DISC: Record<string, "mat" | "port" | "em"> = {
@@ -104,6 +104,24 @@ const PAIS: Record<
     moeda: "R$",
     antes: (s) => `R$ ${s}`,
     classe: (n) => (n === 3 ? "3.º-4.º ano" : `${n}.º ano`),
+  },
+  st: {
+    nome: "São Tomé e Príncipe",
+    moeda: "Db",
+    antes: (s) => `${s} Db`,
+    classe: (n) => (n === 3 ? "3.ª-4.ª classe" : `${n}.ª classe`),
+  },
+  gw: {
+    nome: "Guiné-Bissau",
+    moeda: "CFA",
+    antes: (s) => `${s} CFA`,
+    classe: (n) => (n === 3 ? "3.ª-4.ª classe" : `${n}.ª classe`),
+  },
+  za: {
+    nome: "África do Sul",
+    moeda: "R",
+    antes: (s) => `R ${s}`,
+    classe: (n) => (n === 3 ? "Grade 3-4" : `Grade ${n}`),
   },
 };
 

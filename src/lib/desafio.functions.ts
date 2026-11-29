@@ -6,6 +6,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { PAIS_NOME } from "./fx";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 const Input = z.object({
@@ -18,16 +19,8 @@ const Input = z.object({
     .string()
     .trim()
     .regex(/^[A-Z0-9-]{4,12}$/, "código inválido"),
-  pais: z.enum(["pt", "mz", "ao", "cv", "br"]).default("pt"),
+  pais: z.enum(["pt", "mz", "ao", "cv", "st", "gw", "za", "br"]).default("pt"),
 });
-
-const PAIS_NOME: Record<string, string> = {
-  pt: "Portugal",
-  mz: "Moçambique",
-  ao: "Angola",
-  cv: "Cabo Verde",
-  br: "Brasil",
-};
 
 const DISC_LABEL: Record<string, string> = {
   mat: "Matemática",

@@ -9,21 +9,14 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { PAIS_NOME } from "./fx";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 const Input = z.object({
   turma: z.string().max(40).default(""),
   ano: z.number().int().min(1).max(4),
-  pais: z.enum(["pt", "mz", "ao", "cv", "br"]).default("pt"),
+  pais: z.enum(["pt", "mz", "ao", "cv", "st", "gw", "za", "br"]).default("pt"),
 });
-
-const PAIS_NOME: Record<string, string> = {
-  pt: "Portugal",
-  mz: "Moçambique",
-  ao: "Angola",
-  cv: "Cabo Verde",
-  br: "Brasil",
-};
 
 // "N.º ano" (PT/BR) vs "N.ª classe" (MZ/AO/CV) — naming local do 1.º ciclo
 const anoLabel = (ano: number, pais: string) =>
@@ -36,6 +29,9 @@ const MOEDA_EXEMPLO: Record<string, { nome: string; ex: string }> = {
   ao: { nome: "kwanzas", ex: "um caderno de 500 Kz e uma caneta de 300 Kz" },
   cv: { nome: "escudos", ex: "um caderno de 150 Esc e uma caneta de 100 Esc" },
   br: { nome: "reais", ex: "um caderno de R$ 5,00 e uma caneta de R$ 3,50" },
+  st: { nome: "dobras", ex: "um caderno de 60 Db e uma caneta de 40 Db" },
+  gw: { nome: "francos CFA", ex: "um caderno de 1 200 CFA e uma caneta de 800 CFA" },
+  za: { nome: "rands", ex: "um caderno de R 25 e uma caneta de R 15" },
 };
 
 // Palavra local de referência (adaptação vocabular do país)
@@ -45,6 +41,9 @@ const PALAVRA_LOCAL: Record<string, string> = {
   ao: "candongueiro",
   cv: "coladeira",
   br: "ônibus",
+  st: "roça",
+  gw: "crioulo",
+  za: "ubuntu",
 };
 
 // Banco de conteúdos por ano — 5 dias × 3 blocos. Estrutura semanal estável
