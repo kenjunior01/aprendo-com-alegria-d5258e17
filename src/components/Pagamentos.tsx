@@ -32,6 +32,9 @@ const PAISES_PAG = [
   { id: "mz", flag: "🇲🇿", nome: "Moçambique" },
   { id: "ao", flag: "🇦🇴", nome: "Angola" },
   { id: "cv", flag: "🇨🇻", nome: "Cabo Verde" },
+  { id: "st", flag: "🇸🇹", nome: "São Tomé e Príncipe" },
+  { id: "gw", flag: "🇬🇼", nome: "Guiné-Bissau" },
+  { id: "za", flag: "🇿🇦", nome: "África do Sul" },
   { id: "br", flag: "🇧🇷", nome: "Brasil" },
 ] as const;
 

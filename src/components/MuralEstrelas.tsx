@@ -7,12 +7,16 @@ import { useEffect, useState } from "react";
 import { Star, LoaderCircle, Download, Minus, Plus } from "lucide-react";
 import { ChunkyButton } from "@/components/ChunkyButton";
 import { generateMural } from "@/lib/mural.functions";
+import { paisInicialPag } from "@/lib/payments";
 
 const PAISES_MURAL = [
   { id: "pt", flag: "🇵🇹", nome: "Portugal" },
   { id: "mz", flag: "🇲🇿", nome: "Moçambique" },
   { id: "ao", flag: "🇦🇴", nome: "Angola" },
   { id: "cv", flag: "🇨🇻", nome: "Cabo Verde" },
+  { id: "st", flag: "🇸🇹", nome: "São Tomé e Príncipe" },
+  { id: "gw", flag: "🇬🇼", nome: "Guiné-Bissau" },
+  { id: "za", flag: "🇿🇦", nome: "África do Sul" },
   { id: "br", flag: "🇧🇷", nome: "Brasil" },
 ] as const;
 
@@ -30,6 +34,7 @@ export function MuralEstrelas() {
     try {
       const saved = localStorage.getItem("kidoz-pais")?.toLowerCase();
       if (saved && PAISES_MURAL.some((p) => p.id === saved)) setPais(saved as PaisMural);
+      else setPais(paisInicialPag());
     } catch {
       /* noop */
     }

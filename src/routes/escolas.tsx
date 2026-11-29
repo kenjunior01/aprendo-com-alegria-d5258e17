@@ -14,6 +14,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { loadProfile, type Profile } from "@/lib/storage";
+import { paisInicialPag } from "@/lib/payments";
 import { useAuth } from "@/hooks/useAuth";
 import { JoinClassCard } from "@/components/JoinClassCard";
 import { SchoolLeadForm } from "@/components/SchoolLeadForm";
@@ -228,6 +229,24 @@ const FX_CALC: Record<
     taxa: 6,
     fmt: (v) => `R$ ${fmtLocal(v)}`,
   },
+  st: {
+    nome: "dobras",
+    nomeMoeda: "Db",
+    taxa: 25,
+    fmt: (v) => `${fmtLocal(v)} Db`,
+  },
+  gw: {
+    nome: "francos CFA",
+    nomeMoeda: "CFA",
+    taxa: 656,
+    fmt: (v) => `${fmtLocal(v)} CFA`,
+  },
+  za: {
+    nome: "rands",
+    nomeMoeda: "R",
+    taxa: 18.7,
+    fmt: (v) => `R ${fmtLocal(v)}`,
+  },
 };
 
 const PAISES_CALC = [
@@ -235,6 +254,9 @@ const PAISES_CALC = [
   { id: "mz", flag: "🇲🇿", nome: "Moçambique" },
   { id: "ao", flag: "🇦🇴", nome: "Angola" },
   { id: "cv", flag: "🇨🇻", nome: "Cabo Verde" },
+  { id: "st", flag: "🇸🇹", nome: "São Tomé e Príncipe" },
+  { id: "gw", flag: "🇬🇼", nome: "Guiné-Bissau" },
+  { id: "za", flag: "🇿🇦", nome: "África do Sul" },
   { id: "br", flag: "🇧🇷", nome: "Brasil" },
 ] as const;
 
@@ -280,6 +302,7 @@ function EscolasPage() {
       const saved = localStorage.getItem("kidoz-pais");
       const id = saved?.toLowerCase();
       if (id && PAISES_CALC.some((px) => px.id === id)) setPaisCalc(id as PaisCalcId);
+      else setPaisCalc(paisInicialPag());
     } catch {
       /* noop */
     }

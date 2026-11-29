@@ -12,6 +12,7 @@ import { ChunkyButton } from "@/components/ChunkyButton";
 import { generateProposal } from "@/lib/proposal.functions";
 import { generateCartaFundadora } from "@/lib/certificado.functions";
 import { precoPorAluno, totalMensalEur } from "@/lib/schoolPricing";
+import { FX_PAG, paisInicialPag } from "@/lib/payments";
 
 const PRESETS = [
   { label: "1 turma", alunos: 24 },
@@ -24,18 +25,25 @@ const PAISES_PROPOSTA = [
   { id: "mz", flag: "🇲🇿", nome: "Moçambique" },
   { id: "ao", flag: "🇦🇴", nome: "Angola" },
   { id: "cv", flag: "🇨🇻", nome: "Cabo Verde" },
+  { id: "st", flag: "🇸🇹", nome: "São Tomé e Príncipe" },
+  { id: "gw", flag: "🇬🇼", nome: "Guiné-Bissau" },
+  { id: "za", flag: "🇿🇦", nome: "África do Sul" },
   { id: "br", flag: "🇧🇷", nome: "Brasil" },
 ] as const;
 
 type PaisProposta = (typeof PAISES_PROPOSTA)[number]["id"];
 
 // Equivalente local do total mensal (câmbio de referência; cobrança em EUR).
+// Fonte única: FX_PAG de payments.ts — mesmas taxas da calculadora e dos planos.
 const FX_PROPOSTA: Record<PaisProposta, { taxa: number; fmt: (v: number) => string }> = {
   pt: { taxa: 1, fmt: () => "" },
-  mz: { taxa: 69, fmt: (v) => `${Math.round(v).toLocaleString("pt-PT")} MT` },
-  ao: { taxa: 1000, fmt: (v) => `${Math.round(v).toLocaleString("pt-PT")} Kz` },
-  cv: { taxa: 110, fmt: (v) => `${Math.round(v).toLocaleString("pt-PT")} Esc` },
-  br: { taxa: 6, fmt: (v) => `R$ ${v.toFixed(2).replace(".", ",")}` },
+  mz: FX_PAG.mz,
+  ao: FX_PAG.ao,
+  cv: FX_PAG.cv,
+  st: FX_PAG.st,
+  gw: FX_PAG.gw,
+  za: FX_PAG.za,
+  br: FX_PAG.br,
 };
 
 const eur = (v: number) => v.toLocaleString("pt-PT", { style: "currency", currency: "EUR" });
@@ -56,6 +64,7 @@ export function DiretorKit() {
     try {
       const saved = localStorage.getItem("kidoz-pais")?.toLowerCase();
       if (saved && PAISES_PROPOSTA.some((p) => p.id === saved)) setPais(saved as PaisProposta);
+      else setPais(paisInicialPag());
     } catch {
       /* noop */
     }

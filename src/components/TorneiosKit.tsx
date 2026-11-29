@@ -9,12 +9,16 @@ import { motion } from "framer-motion";
 import { Trophy, LoaderCircle, Download, Plus, Minus, Trash2 } from "lucide-react";
 import { ChunkyButton } from "@/components/ChunkyButton";
 import { generateTournament } from "@/lib/tournament.functions";
+import { paisInicialPag } from "@/lib/payments";
 
 const PAISES_TORNEIO = [
   { id: "pt", flag: "🇵🇹", nome: "Portugal" },
   { id: "mz", flag: "🇲🇿", nome: "Moçambique" },
   { id: "ao", flag: "🇦🇴", nome: "Angola" },
   { id: "cv", flag: "🇨🇻", nome: "Cabo Verde" },
+  { id: "st", flag: "🇸🇹", nome: "São Tomé e Príncipe" },
+  { id: "gw", flag: "🇬🇼", nome: "Guiné-Bissau" },
+  { id: "za", flag: "🇿🇦", nome: "África do Sul" },
   { id: "br", flag: "🇧🇷", nome: "Brasil" },
 ] as const;
 
@@ -58,6 +62,7 @@ export function TorneiosKit() {
     try {
       const saved = localStorage.getItem("kidoz-pais")?.toLowerCase();
       if (saved && PAISES_TORNEIO.some((p) => p.id === saved)) setPais(saved as PaisTorneio);
+      else setPais(paisInicialPag());
     } catch {
       /* noop */
     }

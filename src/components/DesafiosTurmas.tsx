@@ -22,12 +22,16 @@ import {
 } from "lucide-react";
 import { ChunkyButton } from "@/components/ChunkyButton";
 import { generateDesafio } from "@/lib/desafio.functions";
+import { paisInicialPag } from "@/lib/payments";
 
 const PAISES_DESAFIO = [
   { id: "pt", flag: "🇵🇹", nome: "Portugal" },
   { id: "mz", flag: "🇲🇿", nome: "Moçambique" },
   { id: "ao", flag: "🇦🇴", nome: "Angola" },
   { id: "cv", flag: "🇨🇻", nome: "Cabo Verde" },
+  { id: "st", flag: "🇸🇹", nome: "São Tomé e Príncipe" },
+  { id: "gw", flag: "🇬🇼", nome: "Guiné-Bissau" },
+  { id: "za", flag: "🇿🇦", nome: "África do Sul" },
   { id: "br", flag: "🇧🇷", nome: "Brasil" },
 ] as const;
 
@@ -304,6 +308,7 @@ export function DesafiosTurmas() {
     try {
       const saved = localStorage.getItem("kidoz-pais")?.toLowerCase();
       if (saved && PAISES_DESAFIO.some((p) => p.id === saved)) setPais(saved as PaisDesafio);
+      else setPais(paisInicialPag());
     } catch {
       /* noop */
     }

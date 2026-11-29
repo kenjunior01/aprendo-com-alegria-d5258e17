@@ -119,6 +119,7 @@ const PAISES_HOME = [
   { code: "MZ", flag: "🇲🇿", nome: "Moçambique" },
   { code: "AO", flag: "🇦🇴", nome: "Angola" },
   { code: "CV", flag: "🇨🇻", nome: "Cabo Verde" },
+  { code: "ZA", flag: "🇿🇦", nome: "África do Sul" },
   { code: "ST", flag: "🇸🇹", nome: "São Tomé" },
   { code: "GW", flag: "🇬🇼", nome: "Guiné-Bissau" },
   { code: "BR", flag: "🇧🇷", nome: "Brasil" },

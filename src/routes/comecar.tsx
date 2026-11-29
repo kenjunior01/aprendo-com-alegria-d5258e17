@@ -88,6 +88,13 @@ function Onboarding() {
       consentParentEmail: track === "parent" ? null : parentEmail.trim().toLowerCase(),
     };
     saveProfile(p);
+    // Sincroniza o país do câmbio (kidoz-pais) com a região do perfil —
+    // as calculadoras e os planos abrem logo na moeda local da família.
+    try {
+      localStorage.setItem("kidoz-pais", p.region ?? detectRegion().code);
+    } catch {
+      /* noop */
+    }
     // Bónus de boas-vindas por convite (+140 moedas)
     if (refCode) applyWelcomeBonus(refCode);
     if (track === "parent") navigate({ to: "/pais" });
