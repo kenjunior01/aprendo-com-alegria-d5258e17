@@ -40,6 +40,7 @@ import {
 } from "lucide-react";
 import { RouteError } from "@/components/RouteError";
 import { KidLoader } from "@/components/KidLoader";
+import { FxNote } from "@/components/FxNote";
 import { startPremiumTrial } from "@/lib/teacherContent.functions";
 import { toast } from "sonner";
 import { CalendarClock, LoaderCircle } from "lucide-react";
@@ -631,6 +632,7 @@ function PremiumPage() {
           })}
         </div>
 
+        <FxNote className="mt-3 text-center text-xs text-muted-foreground" />
         <p className="mt-6 text-center text-xs text-muted-foreground">
           🔒 Pagamento seguro. IVA e impostos incluídos. Podes cancelar a qualquer momento.
         </p>
