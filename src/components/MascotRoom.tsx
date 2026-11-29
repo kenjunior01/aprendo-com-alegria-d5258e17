@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, Suspense, lazy } from "react";
+import React, { useState, useEffect, useMemo, useCallback, Suspense, lazy } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MascotExpression, type MascotMood } from "./MascotExpression";
 import { MascotVoiceTutor } from "./MascotVoiceTutor";
@@ -97,7 +97,7 @@ export function MascotRoom({ profile }: Props) {
   const mascot = getMascot(profile.mascot);
   const growth = getGrowthStage(profile.grade, profile.xp);
   const region = profile.region ?? "PT";
-  const t = (text: string) => localize(text, region);
+  const t = useCallback((text: string) => localize(text, region), [region]);
   const nextMission = useMemo(
     () => getNextMission(profile.completedLessons, profile.grade, profile.region),
     [profile.completedLessons, profile.grade, profile.region],
@@ -139,7 +139,7 @@ export function MascotRoom({ profile }: Props) {
       "mz-cities",
       "mz-heroes",
     ],
-    [region],
+    [],
   );
 
   const miniGames = useMemo(
@@ -148,7 +148,7 @@ export function MascotRoom({ profile }: Props) {
         .map((id) => GAME_REGISTRY[id])
         .filter((g): g is GameEntry => g != null)
         .map((g) => ({ id: g.id, name: t(g.title), emoji: g.emoji, component: g.component })),
-    [miniGameIds, region],
+    [miniGameIds, t],
   );
 
   useEffect(() => {
@@ -171,7 +171,7 @@ export function MascotRoom({ profile }: Props) {
       });
     }, 60000);
     return () => clearInterval(timer);
-  }, [profile.hunger, profile.knowledge]);
+  }, [profile.hunger, profile.knowledge, profile.energy, profile.fun]);
 
   const triggerBurst = () => {
     import("canvas-confetti").then((confetti) => {

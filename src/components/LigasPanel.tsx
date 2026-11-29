@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { motion } from "framer-motion";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -52,16 +52,16 @@ export function LigasPanel({ ageGroup: defaultAgeGroup = "mixed" }: Props) {
   const [inviteInput, setInviteInput] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     const { leagues } = await fnList();
     setLeagues(leagues);
-    if (leagues.length && !active) setActive(leagues[0]);
+    setActive((cur) => (leagues.length && !cur ? leagues[0] : cur));
     setLoading(false);
-  };
+  }, [fnList]);
 
   useEffect(() => {
     void refresh();
-  }, []);
+  }, [refresh]);
 
   useEffect(() => {
     if (!active) return;
@@ -105,7 +105,7 @@ export function LigasPanel({ ageGroup: defaultAgeGroup = "mixed" }: Props) {
     const text = `Junta-te à nossa liga semanal no Kidoz! Código: ${active.invite_code} ou abre: ${url}`;
     try {
       if (typeof navigator !== "undefined" && "share" in navigator) {
-        await (navigator as any).share({ title: "Liga Kidoz", text, url });
+        await navigator.share({ title: "Liga Kidoz", text, url });
         return;
       }
     } catch {

@@ -42,7 +42,12 @@ export function JuniorCelebration({ open, sticker, mascot, isNew, onClose }: Pro
             <motion.span
               key={i}
               initial={{ y: -40, x: 0, opacity: 0, rotate: 0 }}
-              animate={{ y: 600, x: (i % 2 === 0 ? 1 : -1) * (40 + i * 12), opacity: [0, 1, 1, 0], rotate: 360 }}
+              animate={{
+                y: 600,
+                x: (i % 2 === 0 ? 1 : -1) * (40 + i * 12),
+                opacity: [0, 1, 1, 0],
+                rotate: 360,
+              }}
               transition={{ duration: 2.4 + (i % 4) * 0.4, repeat: Infinity, delay: i * 0.08 }}
               className="pointer-events-none absolute text-3xl"
               style={{ left: `${(i * 53) % 100}%`, top: 0 }}
@@ -75,7 +80,9 @@ export function JuniorCelebration({ open, sticker, mascot, isNew, onClose }: Pro
             </motion.div>
             <p className="mt-3 font-display text-lg">{sticker.label}</p>
             <p className="text-xs text-muted-foreground">
-              {isNew ? "✨ Novo autocolante para a tua coleção!" : "Já tinhas este autocolante — bom trabalho!"}
+              {isNew
+                ? "✨ Novo autocolante para a tua coleção!"
+                : "Já tinhas este autocolante — bom trabalho!"}
             </p>
 
             <ChunkyButton tone="success" onClick={onClose} className="mt-5 w-full">

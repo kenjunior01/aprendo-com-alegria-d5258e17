@@ -42,14 +42,26 @@ const bundle = await rolldown({
     },
   ],
   resolve: { alias: { "@": path.join(root, "src") } },
-  transform: { define: { "import.meta.env.DEV": "false", "import.meta.env.VITE_SUPABASE_URL": '""', "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": '""' } },
+  transform: {
+    define: {
+      "import.meta.env.DEV": "false",
+      "import.meta.env.VITE_SUPABASE_URL": '""',
+      "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": '""',
+    },
+  },
   platform: "neutral",
 });
 await bundle.write({ file: outFile, format: "esm" });
 await import(outFile);
 
-const { LOCAL_ACHIEVEMENTS, GAME_TYPES, gameStatValue, loadPvpStats, recordDueloResult, recordRelampagoResult } =
-  globalThis.__AUDIT__;
+const {
+  LOCAL_ACHIEVEMENTS,
+  GAME_TYPES,
+  gameStatValue,
+  loadPvpStats,
+  recordDueloResult,
+  recordRelampagoResult,
+} = globalThis.__AUDIT__;
 const problems = [];
 const info = [];
 
@@ -66,7 +78,8 @@ recordRelampagoResult(3, 5);
 recordRelampagoResult(0, 0); // rodada vazia: não conta como perfeita
 s = loadPvpStats();
 if (s.relampagoRounds !== 3) problems.push(`Esperava 3 rodadas relâmpago, há ${s.relampagoRounds}`);
-if (s.relampagoCorrect !== 8) problems.push(`Esperava 8 acertos relâmpago, há ${s.relampagoCorrect}`);
+if (s.relampagoCorrect !== 8)
+  problems.push(`Esperava 8 acertos relâmpago, há ${s.relampagoCorrect}`);
 if (s.relampagoPerfect !== 1) problems.push(`Esperava 1 rodada perfeita, há ${s.relampagoPerfect}`);
 info.push(`pvpStats: ${JSON.stringify(s)}`);
 

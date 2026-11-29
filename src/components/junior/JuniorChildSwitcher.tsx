@@ -5,8 +5,11 @@ import { Mascot } from "@/components/Mascot";
 import { ChunkyButton } from "@/components/ChunkyButton";
 import { MASCOTS, type MascotId } from "@/lib/mascots";
 import {
-  listJuniorChildren, addJuniorChild, removeJuniorChild,
-  getActiveJuniorChildId, setActiveJuniorChild,
+  listJuniorChildren,
+  addJuniorChild,
+  removeJuniorChild,
+  getActiveJuniorChildId,
+  setActiveJuniorChild,
   type JuniorChild,
 } from "@/lib/junior";
 import { scheduleJuniorCloudPush } from "@/lib/juniorCloud";
@@ -49,7 +52,9 @@ export function JuniorChildSwitcher({ onChange }: Props) {
   const create = () => {
     if (!name.trim()) return;
     const c = addJuniorChild({ name, age, mascot });
-    setName(""); setAge(4); setMascot("fox");
+    setName("");
+    setAge(4);
+    setMascot("fox");
     setCreating(false);
     setActiveId(c.id);
     refresh();
@@ -102,8 +107,16 @@ export function JuniorChildSwitcher({ onChange }: Props) {
                 <span
                   role="button"
                   tabIndex={0}
-                  onClick={(e) => { e.stopPropagation(); remove(c.id); }}
-                  onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); remove(c.id); } }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    remove(c.id);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.stopPropagation();
+                      remove(c.id);
+                    }
+                  }}
                   className="absolute -left-1 -top-1 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-destructive/10 text-destructive opacity-0 transition-opacity hover:opacity-100 focus:opacity-100"
                   aria-label="Remover perfil"
                 >
@@ -129,7 +142,14 @@ export function JuniorChildSwitcher({ onChange }: Props) {
           </label>
           <label className="mt-3 block">
             <span className="text-xs text-muted-foreground">Idade: {age} anos</span>
-            <input type="range" min={2} max={5} value={age} onChange={(e) => setAge(Number(e.target.value))} className="mt-1 w-full accent-primary" />
+            <input
+              type="range"
+              min={2}
+              max={5}
+              value={age}
+              onChange={(e) => setAge(Number(e.target.value))}
+              className="mt-1 w-full accent-primary"
+            />
           </label>
           <div className="mt-3">
             <span className="text-xs text-muted-foreground">Mascote</span>
@@ -139,7 +159,9 @@ export function JuniorChildSwitcher({ onChange }: Props) {
                   key={m.id}
                   onClick={() => setMascot(m.id)}
                   className={`flex flex-col items-center gap-1 rounded-2xl border-2 p-2 ${
-                    mascot === m.id ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-muted"
+                    mascot === m.id
+                      ? "border-primary bg-primary/10"
+                      : "border-border bg-card hover:bg-muted"
                   }`}
                 >
                   <Mascot id={m.id} size="sm" />
@@ -149,9 +171,13 @@ export function JuniorChildSwitcher({ onChange }: Props) {
             </div>
           </div>
           <div className="mt-4 flex gap-2">
-            <ChunkyButton onClick={create} className="flex-1">Criar ✨</ChunkyButton>
+            <ChunkyButton onClick={create} className="flex-1">
+              Criar ✨
+            </ChunkyButton>
             {children.length > 0 && (
-              <ChunkyButton tone="ghost" onClick={() => setCreating(false)}>Cancelar</ChunkyButton>
+              <ChunkyButton tone="ghost" onClick={() => setCreating(false)}>
+                Cancelar
+              </ChunkyButton>
             )}
           </div>
         </div>

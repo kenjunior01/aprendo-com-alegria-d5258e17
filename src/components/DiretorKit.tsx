@@ -107,7 +107,7 @@ export function DiretorKit() {
     ]
       .filter(Boolean)
       .join("\n");
-  }, [alunos, pais]);
+  }, [alunos, pais, unitLabel]);
 
   const copy = async () => {
     try {

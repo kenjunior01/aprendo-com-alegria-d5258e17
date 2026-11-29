@@ -10,7 +10,11 @@ export function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
 
   const inIframe = (() => {
-    try { return window.self !== window.top; } catch { return true; }
+    try {
+      return window.self !== window.top;
+    } catch {
+      return true;
+    }
   })();
   const host = window.location.hostname;
   const isPreview =
@@ -20,9 +24,12 @@ export function registerServiceWorker() {
 
   if (inIframe || isPreview) {
     // Clean up any previously registered SW in preview to avoid stale caches.
-    navigator.serviceWorker.getRegistrations().then((regs) => {
-      regs.forEach((r) => r.unregister().catch(() => {}));
-    }).catch(() => {});
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => {
+        regs.forEach((r) => r.unregister().catch(() => {}));
+      })
+      .catch(() => {});
     return;
   }
 

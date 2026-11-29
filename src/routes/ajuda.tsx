@@ -7,16 +7,22 @@ export const Route = createFileRoute("/ajuda")({
   head: () => ({
     meta: [
       { title: "Ajuda — Kidoz" },
-      { name: "description", content: "Página de ajuda do Kidoz: perguntas frequentes, contacto e links úteis para pais, mães e educadores." },
+      {
+        name: "description",
+        content:
+          "Página de ajuda do Kidoz: perguntas frequentes, contacto e links úteis para pais, mães e educadores.",
+      },
       { property: "og:title", content: "Ajuda — Kidoz" },
-      { property: "og:description", content: "Página de ajuda do Kidoz: perguntas frequentes, contacto e links úteis para pais, mães e educadores." },
+      {
+        property: "og:description",
+        content:
+          "Página de ajuda do Kidoz: perguntas frequentes, contacto e links úteis para pais, mães e educadores.",
+      },
       { property: "og:url", content: "https://kidoz.online/ajuda" },
       { property: "og:image", content: "https://kidoz.online/og-image.jpg" },
       { name: "twitter:image", content: "https://kidoz.online/og-image.jpg" },
     ],
-    links: [
-      { rel: "canonical", href: "https://kidoz.online/ajuda" },
-    ],
+    links: [{ rel: "canonical", href: "https://kidoz.online/ajuda" }],
   }),
   component: AjudaPage,
   errorComponent: RouteError,
@@ -72,29 +78,25 @@ function FAQAccordion() {
       {FAQ_ITEMS.map((item, i) => {
         const isOpen = openIndex === i;
         return (
-          <div
-            key={i}
-            className="rounded-2xl border-2 border-border bg-card overflow-hidden"
-          >
+          <div key={i} className="rounded-2xl border-2 border-border bg-card overflow-hidden">
             <button
               onClick={() => setOpenIndex(isOpen ? null : i)}
               className="flex w-full items-center gap-3 p-4 text-left"
               aria-expanded={isOpen}
             >
-              <span className="flex-1 font-display text-sm sm:text-base">
-                {item.question}
-              </span>
+              <span className="flex-1 font-display text-sm sm:text-base">{item.question}</span>
               {isOpen ? (
                 <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               ) : (
-                <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <ChevronDown
+                  className="h-4 w-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
               )}
             </button>
             {isOpen && (
               <div className="px-4 pb-4">
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {item.answer}
-                </p>
+                <p className="text-sm text-muted-foreground leading-relaxed">{item.answer}</p>
               </div>
             )}
           </div>
@@ -154,9 +156,7 @@ function AjudaPage() {
               to="/privacidade"
               className="block rounded-2xl border-2 border-border bg-card p-4 transition-colors hover:bg-card/80"
             >
-              <span className="font-display text-sm sm:text-base">
-                Política de Privacidade
-              </span>
+              <span className="font-display text-sm sm:text-base">Política de Privacidade</span>
               <p className="mt-1 text-xs text-muted-foreground">
                 Como recolhemos, tratamos e protegemos os seus dados.
               </p>
@@ -165,9 +165,7 @@ function AjudaPage() {
               to="/termos"
               className="block rounded-2xl border-2 border-border bg-card p-4 transition-colors hover:bg-card/80"
             >
-              <span className="font-display text-sm sm:text-base">
-                Termos de Utilização
-              </span>
+              <span className="font-display text-sm sm:text-base">Termos de Utilização</span>
               <p className="mt-1 text-xs text-muted-foreground">
                 Condições de uso, registo e propriedade intelectual.
               </p>
@@ -176,11 +174,17 @@ function AjudaPage() {
         </section>
 
         <div className="mt-12 border-t border-border pt-6 text-center text-xs text-muted-foreground">
-          <Link to="/privacidade" className="text-primary underline">Política de Privacidade</Link>
+          <Link to="/privacidade" className="text-primary underline">
+            Política de Privacidade
+          </Link>
           {" · "}
-          <Link to="/termos" className="text-primary underline">Termos de Utilização</Link>
+          <Link to="/termos" className="text-primary underline">
+            Termos de Utilização
+          </Link>
           {" · "}
-          <Link to="/app" className="text-primary underline">Voltar ao Kidoz</Link>
+          <Link to="/app" className="text-primary underline">
+            Voltar ao Kidoz
+          </Link>
         </div>
       </div>
     </main>

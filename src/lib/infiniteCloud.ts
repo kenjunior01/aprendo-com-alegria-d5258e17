@@ -2,7 +2,12 @@
 // Mirrors the junior_cloud pattern (snapshot in jsonb, debounced push, merge on pull).
 
 import { supabase } from "@/integrations/supabase/client";
-import { loadInfiniteProgress, saveInfiniteProgress, type InfiniteProgress } from "./infiniteChallenges";
+import type { Json } from "@/integrations/supabase/types";
+import {
+  loadInfiniteProgress,
+  saveInfiniteProgress,
+  type InfiniteProgress,
+} from "./infiniteChallenges";
 
 interface InfiniteCloudSnapshot extends InfiniteProgress {
   v: 1;
@@ -13,7 +18,9 @@ let pushTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function scheduleInfiniteCloudPush() {
   if (pushTimer) clearTimeout(pushTimer);
-  pushTimer = setTimeout(() => { void pushInfiniteCloud(); }, 2500);
+  pushTimer = setTimeout(() => {
+    void pushInfiniteCloud();
+  }, 2500);
 }
 
 export async function pushInfiniteCloud(): Promise<boolean> {
@@ -22,10 +29,13 @@ export async function pushInfiniteCloud(): Promise<boolean> {
     if (!auth.user) return false;
     const local = loadInfiniteProgress();
     const snap: InfiniteCloudSnapshot = { v: 1, savedAt: new Date().toISOString(), ...local };
-    const { error } = await (supabase.from("infinite_progress" as never) as any)
-      .upsert({ user_id: auth.user.id, data: snap }, { onConflict: "user_id" });
+    const { error } = await supabase
+      .from("infinite_progress")
+      .upsert({ user_id: auth.user.id, data: snap as unknown as Json }, { onConflict: "user_id" });
     return !error;
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }
 
 export async function pullInfiniteCloud(): Promise<InfiniteProgress | null> {
@@ -33,12 +43,12 @@ export async function pullInfiniteCloud(): Promise<InfiniteProgress | null> {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) return null;
     const { data, error } = await supabase
-      .from("infinite_progress" as never)
+      .from("infinite_progress")
       .select("data, updated_at")
       .eq("user_id", auth.user.id)
       .maybeSingle();
     if (error || !data) return null;
-    const cloud = (data as { data: InfiniteCloudSnapshot }).data;
+    const cloud = (data as unknown as { data: InfiniteCloudSnapshot }).data;
     if (!cloud) return null;
 
     const local = loadInfiniteProgress();
@@ -62,5 +72,7 @@ export async function pullInfiniteCloud(): Promise<InfiniteProgress | null> {
     };
     saveInfiniteProgress(merged);
     return merged;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }

@@ -85,17 +85,26 @@ export function CartDrawer() {
                         {item.product.node.images?.edges?.[0]?.node ? (
                           <img
                             src={item.product.node.images.edges[0].node.url}
-                            alt={item.product.node.images.edges[0].node.altText ?? item.product.node.title}
+                            alt={
+                              item.product.node.images.edges[0].node.altText ??
+                              item.product.node.title
+                            }
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-2xl">🎁</div>
+                          <div className="flex h-full w-full items-center justify-center text-2xl">
+                            🎁
+                          </div>
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="truncate font-display font-semibold">{item.product.node.title}</h4>
+                        <h4 className="truncate font-display font-semibold">
+                          {item.product.node.title}
+                        </h4>
                         <p className="text-xs text-muted-foreground">
-                          {item.selectedOptions.map((option: { name: string; value: string }) => option.value).join(" • ") || item.variantTitle}
+                          {item.selectedOptions
+                            .map((option: { name: string; value: string }) => option.value)
+                            .join(" • ") || item.variantTitle}
                         </p>
                         <p className="mt-1 text-sm font-semibold">
                           {formatPrice(item.price.amount, item.price.currencyCode)}
@@ -121,7 +130,9 @@ export function CartDrawer() {
                           >
                             <Minus className="h-3 w-3" />
                           </Button>
-                          <span className="w-6 text-center text-sm font-semibold">{item.quantity}</span>
+                          <span className="w-6 text-center text-sm font-semibold">
+                            {item.quantity}
+                          </span>
                           <Button
                             variant="outline"
                             size="icon"

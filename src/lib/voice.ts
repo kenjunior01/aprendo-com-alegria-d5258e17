@@ -16,10 +16,36 @@ export function isVoiceAvailable(): boolean {
   return Boolean(w.SpeechRecognition || w.webkitSpeechRecognition);
 }
 
-function getRecognition(): any {
+/** Contrato mínimo do Web Speech API — o DOM lib não define a interface SpeechRecognition. */
+export interface SpeechRecognitionEventLike {
+  resultIndex: number;
+  results: SpeechRecognitionResultList;
+}
+export interface SpeechRecognitionErrorEventLike {
+  error?: string;
+}
+export interface SpeechRecognitionLike {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+}
+type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
+
+function getRecognition(): SpeechRecognitionLike | null {
   if (!isVoiceAvailable()) return null;
-  const w = window as unknown as { SpeechRecognition?: any; webkitSpeechRecognition?: any };
+  const w = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionCtor;
+    webkitSpeechRecognition?: SpeechRecognitionCtor;
+  };
   const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
+  if (!Ctor) return null;
   return new Ctor();
 }
 
@@ -37,10 +63,14 @@ export function useVoiceMatch(options: string[]) {
     matchedIndex: null,
     error: null,
   });
-  const recRef = useRef<any>(null);
+  const recRef = useRef<SpeechRecognitionLike | null>(null);
 
   const stop = useCallback(() => {
-    try { recRef.current?.stop(); } catch { /* noop */ }
+    try {
+      recRef.current?.stop();
+    } catch {
+      /* noop */
+    }
     setState((s) => ({ ...s, listening: false }));
   }, []);
 
@@ -57,7 +87,7 @@ export function useVoiceMatch(options: string[]) {
 
     setState({ listening: true, transcript: "", matchedIndex: null, error: null });
 
-    rec.onresult = (e: any) => {
+    rec.onresult = (e: SpeechRecognitionEventLike) => {
       const alts: string[] = [];
       const result = e.results[0];
       for (let i = 0; i < result.length; i++) alts.push(result[i].transcript);
@@ -69,18 +99,36 @@ export function useVoiceMatch(options: string[]) {
       // exact / contains match
       for (const sn of saidNorms) {
         const idx = optsN.findIndex((o) => o === sn || sn.includes(o) || o.includes(sn));
-        if (idx >= 0) { matched = idx; break; }
+        if (idx >= 0) {
+          matched = idx;
+          break;
+        }
       }
-      setState({ listening: false, transcript: said, matchedIndex: matched, error: matched === null ? "Não percebi. Tenta outra vez." : null });
+      setState({
+        listening: false,
+        transcript: said,
+        matchedIndex: matched,
+        error: matched === null ? "Não percebi. Tenta outra vez." : null,
+      });
     };
 
-    rec.onerror = (e: any) => {
-      setState({ listening: false, transcript: "", matchedIndex: null, error: e?.error === "not-allowed" ? "Permite o microfone para usar a voz." : "Não consegui ouvir." });
+    rec.onerror = (e: SpeechRecognitionErrorEventLike) => {
+      setState({
+        listening: false,
+        transcript: "",
+        matchedIndex: null,
+        error:
+          e?.error === "not-allowed"
+            ? "Permite o microfone para usar a voz."
+            : "Não consegui ouvir.",
+      });
     };
     rec.onend = () => setState((s) => ({ ...s, listening: false }));
 
     recRef.current = rec;
-    try { rec.start(); } catch {
+    try {
+      rec.start();
+    } catch {
       setState((s) => ({ ...s, listening: false, error: "Não foi possível iniciar a voz." }));
     }
   }, [options]);

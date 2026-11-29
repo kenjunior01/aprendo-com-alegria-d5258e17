@@ -16,7 +16,11 @@ const STATUS_LABEL: Record<string, string> = {
 
 function formatDate(iso: string) {
   try {
-    return new Date(iso).toLocaleDateString("pt-PT", { day: "2-digit", month: "short", year: "numeric" });
+    return new Date(iso).toLocaleDateString("pt-PT", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   } catch {
     return iso.slice(0, 10);
   }
@@ -48,7 +52,9 @@ export function PurchaseHistoryPanel() {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
@@ -82,18 +88,25 @@ export function PurchaseHistoryPanel() {
       {!loading && !error && records && records.length > 0 && (
         <ul className="mt-4 divide-y divide-border">
           {records.map((r) => (
-            <li key={r.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <li
+              key={r.id}
+              className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
+            >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="font-display text-base">{formatAmount(r.amount, r.currency)}</span>
+                  <span className="font-display text-base">
+                    {formatAmount(r.amount, r.currency)}
+                  </span>
                   <span className="text-xs text-muted-foreground">{formatDate(r.date)}</span>
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                    r.status === "paid" || r.status === "succeeded"
-                      ? "bg-success/15 text-success"
-                      : r.status === "failed"
-                      ? "bg-destructive/15 text-destructive"
-                      : "bg-muted text-muted-foreground"
-                  }`}>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                      r.status === "paid" || r.status === "succeeded"
+                        ? "bg-success/15 text-success"
+                        : r.status === "failed"
+                          ? "bg-destructive/15 text-destructive"
+                          : "bg-muted text-muted-foreground"
+                    }`}
+                  >
                     {STATUS_LABEL[r.status] ?? r.status}
                   </span>
                 </div>

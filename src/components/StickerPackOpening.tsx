@@ -1,4 +1,3 @@
-
 import { motion, AnimatePresence } from "framer-motion";
 import { type Sticker } from "@/lib/stickers";
 import { Sparkles, Star } from "lucide-react";
@@ -44,17 +43,19 @@ export function StickerPackOpening({ sticker, onClose }: Props) {
               scale: 1,
               rotate: 0,
               y: [0, -20, 0],
-              rotateZ: [0, -5, 5, -5, 5, 0]
+              rotateZ: [0, -5, 5, -5, 5, 0],
             }}
             transition={{
               y: { duration: 0.5, repeat: Infinity },
-              rotateZ: { duration: 0.2, repeat: Infinity, delay: 0.5 }
+              rotateZ: { duration: 0.2, repeat: Infinity, delay: 0.5 },
             }}
             exit={{ scale: 1.5, opacity: 0, filter: "blur(20px)" }}
             className="relative h-64 w-48 rounded-[2rem] bg-gradient-to-br from-indigo-600 to-purple-800 shadow-2xl border-4 border-white/20 flex flex-col items-center justify-center"
           >
             <Sparkles className="h-16 w-16 text-yellow-300 animate-pulse" />
-            <p className="mt-4 font-display text-white font-black text-xl tracking-widest uppercase">Cromo!</p>
+            <p className="mt-4 font-display text-white font-black text-xl tracking-widest uppercase">
+              Cromo!
+            </p>
             <div className="absolute inset-0 bg-white/10 rounded-[2rem] animate-ping opacity-20" />
           </motion.div>
         ) : (
@@ -71,20 +72,30 @@ export function StickerPackOpening({ sticker, onClose }: Props) {
               transition={{ type: "spring", stiffness: 100, damping: 10 }}
               className={cn(
                 "relative h-80 w-60 rounded-[2.5rem] p-1 shadow-[0_0_50px_rgba(255,255,255,0.3)] bg-gradient-to-br",
-                rarityColors[sticker.rarity]
+                rarityColors[sticker.rarity],
               )}
             >
               <div className="h-full w-full bg-white rounded-[2.3rem] overflow-hidden flex flex-col items-center justify-center p-6 text-center border-4 border-white/50">
-                 <span className="text-8xl mb-4 drop-shadow-xl">{sticker.emoji}</span>
-                 <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-1">{sticker.category}</p>
-                 <h3 className="font-display text-2xl font-black text-slate-800 leading-tight mb-2">{sticker.name}</h3>
-                 <Badge className={cn(
-                   "uppercase font-black px-3 py-1 mb-4",
-                   sticker.rarity === "lendario" ? "bg-yellow-400 text-amber-950" : "bg-indigo-100 text-indigo-600"
-                 )}>
-                   {sticker.rarity}
-                 </Badge>
-                 <p className="text-xs text-slate-500 italic leading-snug">"{sticker.description}"</p>
+                <span className="text-8xl mb-4 drop-shadow-xl">{sticker.emoji}</span>
+                <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-1">
+                  {sticker.category}
+                </p>
+                <h3 className="font-display text-2xl font-black text-slate-800 leading-tight mb-2">
+                  {sticker.name}
+                </h3>
+                <Badge
+                  className={cn(
+                    "uppercase font-black px-3 py-1 mb-4",
+                    sticker.rarity === "lendario"
+                      ? "bg-yellow-400 text-amber-950"
+                      : "bg-indigo-100 text-indigo-600",
+                  )}
+                >
+                  {sticker.rarity}
+                </Badge>
+                <p className="text-xs text-slate-500 italic leading-snug">
+                  "{sticker.description}"
+                </p>
               </div>
 
               {/* Magical Sparkles */}
@@ -108,7 +119,10 @@ export function StickerPackOpening({ sticker, onClose }: Props) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1 }}
-              onClick={() => { haptic("tap"); onClose(); }}
+              onClick={() => {
+                haptic("tap");
+                onClose();
+              }}
               className="mt-12 btn-chunky px-12 py-4 bg-white text-indigo-900 text-xl rounded-2xl"
             >
               Uau! Guardar no Álbum

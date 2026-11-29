@@ -8,8 +8,6 @@ import { GameTutorial } from "./GameTutorial";
 import { cn } from "@/lib/utils";
 import { shuffled as shuffle } from "@/lib/utils"; // Fisher–Yates justo
 
-
-
 function DoneBanner({ msg, emoji = "🎉" }: { msg: string; emoji?: string }) {
   return (
     <motion.p

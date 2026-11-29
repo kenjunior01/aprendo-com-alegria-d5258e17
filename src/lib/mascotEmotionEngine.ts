@@ -25,21 +25,21 @@ export interface EmotionEvent {
 export type EmotionType =
   | "correct"
   | "wrong"
-  | "perfect"      // 100% accuracy in a lesson
+  | "perfect" // 100% accuracy in a lesson
   | "levelUp"
-  | "combo"        // 3+ consecutive correct
+  | "combo" // 3+ consecutive correct
   | "idle"
   | "encourage"
   | "celebrate"
-  | "frustrated"   // 3+ consecutive wrong
+  | "frustrated" // 3+ consecutive wrong
   | "sad"
   | "tired";
 
 export type DominantMood =
-  | "enthusiastic"   // lots of correct / combo / celebrate
-  | "supportive"     // some wrong but also correct — encouraging mode
-  | "worried"        // lots of wrong / frustrated
-  | "sleepy"         // lots of idle or tired
+  | "enthusiastic" // lots of correct / combo / celebrate
+  | "supportive" // some wrong but also correct — encouraging mode
+  | "worried" // lots of wrong / frustrated
+  | "sleepy" // lots of idle or tired
   | "neutral";
 
 /* ─── Constants ─── */
@@ -134,7 +134,19 @@ class EmotionEngine {
     if (this.history.length === 0) return "neutral";
 
     const recent = this.history.slice(-5);
-    const counts: Record<EmotionType, number> = {} as any;
+    const counts: Record<EmotionType, number> = {
+      correct: 0,
+      wrong: 0,
+      perfect: 0,
+      levelUp: 0,
+      combo: 0,
+      idle: 0,
+      encourage: 0,
+      celebrate: 0,
+      frustrated: 0,
+      sad: 0,
+      tired: 0,
+    };
 
     for (const e of recent) {
       counts[e.type] = (counts[e.type] ?? 0) + 1;
@@ -151,7 +163,12 @@ class EmotionEngine {
     if (idleCount >= 2) return "sleepy";
 
     // Check for enthusiasm
-    const positive = (counts.correct ?? 0) + (counts.combo ?? 0) + (counts.celebrate ?? 0) + (counts.perfect ?? 0) + (counts.levelUp ?? 0);
+    const positive =
+      (counts.correct ?? 0) +
+      (counts.combo ?? 0) +
+      (counts.celebrate ?? 0) +
+      (counts.perfect ?? 0) +
+      (counts.levelUp ?? 0);
     const negative = (counts.wrong ?? 0) + (counts.frustrated ?? 0) + (counts.sad ?? 0);
 
     if (positive >= 3) return "enthusiastic";
@@ -330,24 +347,21 @@ export function useMascotEmotion(childName?: string) {
     nameRef.current = childName;
   }, [childName]);
 
-  const react = useCallback(
-    (type: EmotionType, subject?: string, streakLen?: number) => {
-      const engine = getEngine(nameRef.current);
-      engine.trackReaction({ type, subject, streakLen });
+  const react = useCallback((type: EmotionType, subject?: string, streakLen?: number) => {
+    const engine = getEngine(nameRef.current);
+    engine.trackReaction({ type, subject, streakLen });
 
-      const newMood = engine.getMascotMood();
-      const newPhrase = engine.getPhraseForType(type);
-      const newDominant = engine.getDominantMood();
+    const newMood = engine.getMascotMood();
+    const newPhrase = engine.getPhraseForType(type);
+    const newDominant = engine.getDominantMood();
 
-      setMood(newMood);
-      setPhrase(newPhrase);
-      setDominant(newDominant);
+    setMood(newMood);
+    setPhrase(newPhrase);
+    setDominant(newDominant);
 
-      // Auto-clear phrase after 2.5 seconds
-      setTimeout(() => setPhrase(null), 2500);
-    },
-    [],
-  );
+    // Auto-clear phrase after 2.5 seconds
+    setTimeout(() => setPhrase(null), 2500);
+  }, []);
 
   const encourage = useCallback(() => {
     const engine = getEngine(nameRef.current);

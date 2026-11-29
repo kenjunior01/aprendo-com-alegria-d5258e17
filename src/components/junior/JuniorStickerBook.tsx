@@ -8,7 +8,9 @@ interface Props {
 
 export function JuniorStickerBook({ childId, refreshKey }: Props) {
   const [owned, setOwned] = useState<string[]>([]);
-  useEffect(() => { setOwned(loadStickers(childId)); }, [childId, refreshKey]);
+  useEffect(() => {
+    setOwned(loadStickers(childId));
+  }, [childId, refreshKey]);
 
   const all = Object.values(STICKERS);
   const ownedSet = new Set(owned);
@@ -21,7 +23,9 @@ export function JuniorStickerBook({ childId, refreshKey }: Props) {
           {owned.length}/{all.length}
         </span>
       </div>
-      <p className="text-xs text-muted-foreground">Ganha um autocolante sempre que terminas um jogo.</p>
+      <p className="text-xs text-muted-foreground">
+        Ganha um autocolante sempre que terminas um jogo.
+      </p>
       <div role="list" className="mt-3 grid grid-cols-6 gap-2 sm:grid-cols-8">
         {all.map((s) => {
           const has = ownedSet.has(s.id);

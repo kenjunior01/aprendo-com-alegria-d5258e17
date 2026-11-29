@@ -29,7 +29,7 @@ function spread(count: number, seed: number): LivingOrnament["positions"] {
     arr.push({
       top: 5 + ((seed * 13 + i * 17) % 80),
       left: Math.round(t * 90 + 3),
-      rot: ((seed + i) * 23) % 30 - 15,
+      rot: (((seed + i) * 23) % 30) - 15,
       scale: 0.85 + ((seed + i) % 4) * 0.08,
     });
   }

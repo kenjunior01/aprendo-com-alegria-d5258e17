@@ -80,9 +80,7 @@ export function ParentLinkPanel({ profile }: { profile: Profile }) {
             {acceptLoading ? "A ligar…" : "Ligar"}
           </ChunkyButton>
         </div>
-        {acceptResult && (
-          <p className="mt-2 text-center text-sm">{acceptResult}</p>
-        )}
+        {acceptResult && <p className="mt-2 text-center text-sm">{acceptResult}</p>}
       </div>
     );
   }
@@ -95,7 +93,8 @@ export function ParentLinkPanel({ profile }: { profile: Profile }) {
         <h2 className="font-display text-lg">Ligar uma criança</h2>
       </div>
       <p className="mb-3 text-xs text-muted-foreground sm:text-sm">
-        Gera um código e dá-o à criança. Ela insere-o no perfil para te dar acesso ao painel de pais.
+        Gera um código e dá-o à criança. Ela insere-o no perfil para te dar acesso ao painel de
+        pais.
       </p>
 
       {!code ? (
@@ -110,7 +109,15 @@ export function ParentLinkPanel({ profile }: { profile: Profile }) {
             onClick={copy}
             className="mt-3 inline-flex items-center gap-1 rounded-full bg-card px-3 py-1.5 text-xs font-semibold shadow-sm"
           >
-            {copied ? <><Check className="h-3.5 w-3.5" /> Copiado</> : <><Copy className="h-3.5 w-3.5" /> Copiar</>}
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5" /> Copiado
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" /> Copiar
+              </>
+            )}
           </button>
           <p className="mt-3 text-[11px] text-muted-foreground">
             Pede à criança para abrir o perfil e introduzir este código.

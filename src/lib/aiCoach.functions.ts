@@ -29,24 +29,46 @@ export const getAiChildReport = createServerFn({ method: "POST" })
 
     // Verificação de acesso
     if (data.audience === "parent") {
-      const { data: link } = await supabase.from("parent_links").select("id")
-        .eq("parent_id", userId).eq("child_id", childId).eq("status", "accepted").maybeSingle();
+      const { data: link } = await supabase
+        .from("parent_links")
+        .select("id")
+        .eq("parent_id", userId)
+        .eq("child_id", childId)
+        .eq("status", "accepted")
+        .maybeSingle();
       if (!link) return null;
     } else if (data.audience === "teacher") {
       if (!data.classId) return null;
-      const { data: cls } = await supabase.from("classes").select("id").eq("id", data.classId).eq("teacher_id", userId).maybeSingle();
+      const { data: cls } = await supabase
+        .from("classes")
+        .select("id")
+        .eq("id", data.classId)
+        .eq("teacher_id", userId)
+        .maybeSingle();
       if (!cls) return null;
-      const { data: mem } = await supabase.from("class_members").select("id").eq("class_id", data.classId).eq("student_id", childId).maybeSingle();
+      const { data: mem } = await supabase
+        .from("class_members")
+        .select("id")
+        .eq("class_id", data.classId)
+        .eq("student_id", childId)
+        .maybeSingle();
       if (!mem) return null;
     }
 
     const since = new Date(Date.now() - (data.days ?? 60) * 86400_000).toISOString();
     const [{ data: prof }, { data: sess }] = await Promise.all([
-      supabase.from("profiles").select("name, age, grade, mascot, interests").eq("id", childId).maybeSingle(),
-      supabase.from("practice_sessions")
+      supabase
+        .from("profiles")
+        .select("name, age, grade, mascot, interests")
+        .eq("id", childId)
+        .maybeSingle(),
+      supabase
+        .from("practice_sessions")
         .select("subject_id, lesson_id, correct, total, duration_seconds, created_at")
-        .eq("user_id", childId).gte("created_at", since)
-        .order("created_at", { ascending: false }).limit(300),
+        .eq("user_id", childId)
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .limit(300),
     ]);
     if (!prof) return null;
 
@@ -61,5 +83,11 @@ export const getAiChildReport = createServerFn({ method: "POST" })
       stats,
       audience: data.audience,
     });
-    return { name: prof.name ?? "Criança", mascot: prof.mascot ?? "fox", grade: prof.grade ?? 1, stats, report };
+    return {
+      name: prof.name ?? "Criança",
+      mascot: prof.mascot ?? "fox",
+      grade: prof.grade ?? 1,
+      stats,
+      report,
+    };
   });

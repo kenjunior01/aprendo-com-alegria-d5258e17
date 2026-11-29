@@ -43,10 +43,7 @@ export function PathProgressIndicator({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.3, duration: 0.5 }}
-      className={cn(
-        "card-premium relative overflow-hidden rounded-3xl bg-card p-4",
-        className,
-      )}
+      className={cn("card-premium relative overflow-hidden rounded-3xl bg-card p-4", className)}
     >
       {/* Decorative glow */}
       <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-primary/5 blur-2xl" />
@@ -82,7 +79,10 @@ export function PathProgressIndicator({
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${pct}%` }}
-                transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
+                transition={{
+                  duration: 1,
+                  ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
+                }}
                 className={cn(
                   "h-full rounded-full progress-glow",
                   pct >= 80 ? "bg-success" : "bg-primary",

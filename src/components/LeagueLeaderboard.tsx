@@ -2,11 +2,21 @@
 // Mostra posição, pontuação, e avatares estilo Duolingo
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Trophy, Medal, Crown, Users, Zap, Share2, Copy, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  Trophy,
+  Medal,
+  Crown,
+  Users,
+  Zap,
+  Share2,
+  Copy,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 import { getMascot, type MascotId } from "@/lib/mascots";
-import { getLeague, type LeagueTier } from "@/components/DuolingoBar";
+import { getLeague, type LeagueTier } from "@/lib/progression";
 import type { Profile } from "@/lib/storage";
 import { toast } from "sonner";
 
@@ -41,9 +51,25 @@ interface LeagueInfo {
 
 // ─── Mock data for demo/offline ───
 const MOCK_ENTRIES: LeaderboardEntry[] = [
-  { rank: 1, name: "Estrelinha", mascot: "owl", score: 245, gamesPlayed: 12, isMe: false, isBot: true },
+  {
+    rank: 1,
+    name: "Estrelinha",
+    mascot: "owl",
+    score: 245,
+    gamesPlayed: 12,
+    isMe: false,
+    isBot: true,
+  },
   { rank: 2, name: "Tu", mascot: "fox", score: 180, gamesPlayed: 8, isMe: true, isBot: false },
-  { rank: 3, name: "Trovão", mascot: "rabbit", score: 155, gamesPlayed: 9, isBot: true, isMe: false },
+  {
+    rank: 3,
+    name: "Trovão",
+    mascot: "rabbit",
+    score: 155,
+    gamesPlayed: 9,
+    isBot: true,
+    isMe: false,
+  },
   { rank: 4, name: "Lua", mascot: "panda", score: 120, gamesPlayed: 7, isBot: true, isMe: false },
   { rank: 5, name: "Bolinha", mascot: "lion", score: 85, gamesPlayed: 5, isBot: true, isMe: false },
 ];
@@ -66,7 +92,10 @@ export function LeagueLeaderboard({ profile, className }: LeagueLeaderboardProps
 
   // Calculate days remaining
   const daysRemaining = league?.endsOn
-    ? Math.max(0, Math.ceil((new Date(league.endsOn).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+    ? Math.max(
+        0,
+        Math.ceil((new Date(league.endsOn).getTime() - Date.now()) / (1000 * 60 * 60 * 24)),
+      )
     : 7;
 
   const handleCopyCode = () => {
@@ -92,12 +121,17 @@ export function LeagueLeaderboard({ profile, className }: LeagueLeaderboardProps
     >
       {/* Header */}
       <button
-        onClick={() => { setExpanded(!expanded); haptic("tap"); }}
+        onClick={() => {
+          setExpanded(!expanded);
+          haptic("tap");
+        }}
         className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-muted/30"
       >
         <div
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-sm"
-          style={{ backgroundColor: `color-mix(in oklab, var(${leagueInfo.colorVar}) 14%, var(--card))` }}
+          style={{
+            backgroundColor: `color-mix(in oklab, var(${leagueInfo.colorVar}) 14%, var(--card))`,
+          }}
         >
           <leagueInfo.icon className="h-6 w-6" style={{ color: `var(${leagueInfo.colorVar})` }} />
         </div>
@@ -110,10 +144,12 @@ export function LeagueLeaderboard({ profile, className }: LeagueLeaderboardProps
             {daysRemaining} dias restantes · Posição #{myRank}
           </p>
         </div>
-        <div className={cn(
-          "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
-          expanded ? "bg-muted" : "bg-muted/50"
-        )}>
+        <div
+          className={cn(
+            "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
+            expanded ? "bg-muted" : "bg-muted/50",
+          )}
+        >
           {expanded ? (
             <ChevronUp className="h-4 w-4 text-muted-foreground" />
           ) : (
@@ -191,17 +227,24 @@ export function LeagueLeaderboard({ profile, className }: LeagueLeaderboardProps
                     </div>
                     <span className="text-lg">{MASCOT_EMOJIS[entry.mascot] || "🧸"}</span>
                     <div className="min-w-0 flex-1">
-                      <p className={cn("truncate text-sm font-display", entry.isMe && "font-bold text-primary")}>
+                      <p
+                        className={cn(
+                          "truncate text-sm font-display",
+                          entry.isMe && "font-bold text-primary",
+                        )}
+                      >
                         {entry.name}
-                        {entry.isBot && <span className="ml-1 text-[10px] text-muted-foreground">🤖</span>}
+                        {entry.isBot && (
+                          <span className="ml-1 text-[10px] text-muted-foreground">🤖</span>
+                        )}
                       </p>
-                      <p className="text-[10px] text-muted-foreground">
-                        {entry.gamesPlayed} jogos
-                      </p>
+                      <p className="text-[10px] text-muted-foreground">{entry.gamesPlayed} jogos</p>
                     </div>
                     <div className="flex items-center gap-1">
                       <Zap className="h-3.5 w-3.5 text-xp" />
-                      <span className="font-display text-sm font-bold tabular-nums">{entry.score}</span>
+                      <span className="font-display text-sm font-bold tabular-nums">
+                        {entry.score}
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -228,8 +271,8 @@ export function LeagueLeaderboard({ profile, className }: LeagueLeaderboardProps
                 {myRank <= 3
                   ? "Estás no pódio! Continua assim!"
                   : myRank <= 5
-                  ? "Quase lá! Mais alguns jogos e chegas ao topo!"
-                  : "Joga mais para subir na classificação!"}
+                    ? "Quase lá! Mais alguns jogos e chegas ao topo!"
+                    : "Joga mais para subir na classificação!"}
               </p>
             </div>
           </motion.div>

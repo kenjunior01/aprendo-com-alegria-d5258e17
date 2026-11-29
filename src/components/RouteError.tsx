@@ -37,10 +37,7 @@ export function RouteError({ error }: { error?: Error }) {
           </pre>
         )}
         <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
-          <ChunkyButton
-            onClick={() => window.location.reload()}
-            className="w-full sm:w-auto"
-          >
+          <ChunkyButton onClick={() => window.location.reload()} className="w-full sm:w-auto">
             Recarregar
           </ChunkyButton>
           <Link to="/">

@@ -78,17 +78,24 @@ export function XPCounter({
       transition={{ delay: delayMs / 1000, type: "spring", stiffness: 200, damping: 15 }}
       className={cn("flex items-center gap-2", className)}
     >
-      <Zap className={cn("fill-current", size === "lg" ? "h-10 w-10" : size === "md" ? "h-7 w-7" : "h-5 w-5", colorClass)} />
-      <span
+      <Zap
         className={cn(
-          "font-display font-bold tabular-nums",
-          sizeStyles[size],
+          "fill-current",
+          size === "lg" ? "h-10 w-10" : size === "md" ? "h-7 w-7" : "h-5 w-5",
           colorClass,
         )}
-      >
-        {showPlus && "+"}{displayed}
+      />
+      <span className={cn("font-display font-bold tabular-nums", sizeStyles[size], colorClass)}>
+        {showPlus && "+"}
+        {displayed}
       </span>
-      <span className={cn("font-display text-sm font-semibold", size === "lg" ? "text-xl" : size === "md" ? "text-base" : "text-xs", "text-muted-foreground")}>
+      <span
+        className={cn(
+          "font-display text-sm font-semibold",
+          size === "lg" ? "text-xl" : size === "md" ? "text-base" : "text-xs",
+          "text-muted-foreground",
+        )}
+      >
         XP
       </span>
     </motion.div>
@@ -150,8 +157,16 @@ export function CoinCounter({
       transition={{ delay: delayMs / 1000, type: "spring", stiffness: 200, damping: 15 }}
       className={cn("flex items-center gap-2", className)}
     >
-      <span className={size === "lg" ? "text-3xl" : size === "md" ? "text-xl" : "text-base"}>🪙</span>
-      <span className={cn("font-display font-bold tabular-nums", size === "lg" ? "text-4xl" : size === "md" ? "text-2xl" : "text-lg", "text-coins")}>
+      <span className={size === "lg" ? "text-3xl" : size === "md" ? "text-xl" : "text-base"}>
+        🪙
+      </span>
+      <span
+        className={cn(
+          "font-display font-bold tabular-nums",
+          size === "lg" ? "text-4xl" : size === "md" ? "text-2xl" : "text-lg",
+          "text-coins",
+        )}
+      >
         +{displayed}
       </span>
     </motion.div>

@@ -10,11 +10,8 @@ import { StarRating } from "@/components/StarRating";
 import { XPCounter, CoinCounter } from "@/components/XPCounter";
 import { ChunkyButton } from "@/components/ChunkyButton";
 import { HandUnderline } from "@/components/HandUnderline";
-import {
-  ConfettiCelebration,
-  fireConfetti,
-  FloatingReward,
-} from "@/components/ConfettiCelebration";
+import { ConfettiCelebration, FloatingReward } from "@/components/ConfettiCelebration";
+import { fireConfetti } from "@/lib/celebrations";
 import { getMascot, type MascotId } from "@/lib/mascots";
 import { type Achievement } from "@/lib/achievements";
 import { haptic } from "@/lib/haptics";

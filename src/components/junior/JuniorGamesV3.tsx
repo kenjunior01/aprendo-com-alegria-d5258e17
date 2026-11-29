@@ -26,7 +26,7 @@ export function GameSombras({ onDone }: { onDone?: () => void }) {
       recordJuniorPlay("sombras", "Encontrou todas as sombras!");
       onDone?.();
     }
-  }, [done]);
+  }, [done, onDone]);
 
   const tryMatch = (animalId: string) => {
     if (!picked) return;
@@ -291,7 +291,7 @@ export function GameTriviaJr({ onDone }: { onDone?: () => void }) {
       recordJuniorPlay("trivia-jr", `Trivia: ${score}/${questions.length}`);
       onDone?.();
     }
-  }, [done]);
+  }, [done, onDone, score, questions.length]);
 
   const pick = (i: number) => {
     if (picked !== null) return;

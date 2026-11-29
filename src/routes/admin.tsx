@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
@@ -93,6 +93,7 @@ import {
 } from "recharts";
 import { ContentSettingsTab } from "@/components/admin/ContentSettingsTab";
 import { RouteError } from "@/components/RouteError";
+import type { Json } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -101,13 +102,11 @@ export const Route = createFileRoute("/admin")({
       { name: "robots", content: "noindex" },
       {
         property: "og:image",
-        content:
-          "https://kidoz.online/og-image.jpg",
+        content: "https://kidoz.online/og-image.jpg",
       },
       {
         name: "twitter:image",
-        content:
-          "https://kidoz.online/og-image.jpg",
+        content: "https://kidoz.online/og-image.jpg",
       },
     ],
   }),
@@ -302,8 +301,19 @@ function AdminDashboard() {
 }
 
 /* ───────────────── Overview ───────────────── */
+interface OverviewStats {
+  totalUsers: number;
+  newUsers7d: number;
+  trialActive: number;
+  activeSubs: number;
+  sessions7d: number;
+  xp7d: number;
+  challenges: number;
+  schools: number;
+  scores: number;
+}
 function OverviewTab() {
-  const [stats, setStats] = useState<any>(null);
+  const [stats, setStats] = useState<OverviewStats | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
@@ -324,15 +334,15 @@ function OverviewTab() {
     ]);
     const totalUsers = profiles.count ?? 0;
     const trialActive = (profiles.data ?? []).filter(
-      (p: any) => p.trial_until && new Date(p.trial_until) > new Date(),
+      (p) => p.trial_until && new Date(p.trial_until) > new Date(),
     ).length;
     const activeSubs = (subs.data ?? []).filter(
-      (s: any) => s.status === "active" || s.status === "trialing",
+      (s) => s.status === "active" || s.status === "trialing",
     ).length;
-    const xp7d = (sessions.data ?? []).reduce((a: number, s: any) => a + (s.xp_earned ?? 0), 0);
+    const xp7d = (sessions.data ?? []).reduce((a: number, s) => a + (s.xp_earned ?? 0), 0);
     setStats({
       totalUsers,
-      newUsers7d: (profiles.data ?? []).filter((p: any) => new Date(p.created_at) > new Date(since))
+      newUsers7d: (profiles.data ?? []).filter((p) => new Date(p.created_at) > new Date(since))
         .length,
       trialActive,
       activeSubs,
@@ -353,21 +363,21 @@ function OverviewTab() {
   const cards = [
     {
       label: "Utilizadores totais",
-      value: stats.totalUsers,
+      value: stats!.totalUsers,
       icon: Users,
-      hint: `+${stats.newUsers7d} nos últimos 7 dias`,
+      hint: `+${stats!.newUsers7d} nos últimos 7 dias`,
     },
-    { label: "Subscrições ativas", value: stats.activeSubs, icon: CreditCard },
-    { label: "Trials a decorrer", value: stats.trialActive, icon: Sparkles },
+    { label: "Subscrições ativas", value: stats!.activeSubs, icon: CreditCard },
+    { label: "Trials a decorrer", value: stats!.trialActive, icon: Sparkles },
     {
       label: "Sessões (7 dias)",
-      value: stats.sessions7d,
+      value: stats!.sessions7d,
       icon: BarChart3,
-      hint: `${stats.xp7d.toLocaleString("pt-PT")} XP ganho`,
+      hint: `${stats!.xp7d.toLocaleString("pt-PT")} XP ganho`,
     },
-    { label: "Desafios PvP", value: stats.challenges, icon: Swords },
-    { label: "Escolas", value: stats.schools, icon: GraduationCap },
-    { label: "Scores Infinitos", value: stats.scores, icon: Trophy },
+    { label: "Desafios PvP", value: stats!.challenges, icon: Swords },
+    { label: "Escolas", value: stats!.schools, icon: GraduationCap },
+    { label: "Scores Infinitos", value: stats!.scores, icon: Trophy },
   ];
 
   return (
@@ -406,7 +416,7 @@ function AnalyticsTab() {
     retention: { day: string; pct: number }[];
   } | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
     const sinceIso = since.toISOString();
@@ -432,7 +442,7 @@ function AnalyticsTab() {
       const k = d.toISOString().slice(0, 10);
       dayMap[k] = { sessions: 0, xp: 0, users: new Set() };
     }
-    sessions.forEach((s: any) => {
+    sessions.forEach((s) => {
       const k = (s.created_at as string).slice(0, 10);
       if (!dayMap[k]) dayMap[k] = { sessions: 0, xp: 0, users: new Set() };
       dayMap[k].sessions++;
@@ -450,7 +460,7 @@ function AnalyticsTab() {
 
     // Weekly aggregation
     const weekMap: Record<string, number> = {};
-    sessions.forEach((s: any) => {
+    sessions.forEach((s) => {
       const d = new Date(s.created_at);
       const dayOfWeek = (d.getDay() + 6) % 7;
       const weekStart = new Date(d.getTime() - dayOfWeek * 86400000).toISOString().slice(0, 10);
@@ -462,15 +472,15 @@ function AnalyticsTab() {
 
     // XP by school
     const schoolByStudent: Record<string, string> = {};
-    (classMembersRes.data ?? []).forEach((cm: any) => {
+    (classMembersRes.data ?? []).forEach((cm) => {
       if (cm.classes?.school_id) schoolByStudent[cm.student_id] = cm.classes.school_id;
     });
     const schoolNames: Record<string, string> = {};
-    (schoolsRes.data ?? []).forEach((s: any) => {
+    (schoolsRes.data ?? []).forEach((s) => {
       schoolNames[s.id] = s.name;
     });
     const xpBySchool: Record<string, number> = {};
-    sessions.forEach((s: any) => {
+    sessions.forEach((s) => {
       const sid = schoolByStudent[s.user_id];
       if (!sid) return;
       xpBySchool[sid] = (xpBySchool[sid] ?? 0) + (s.xp_earned ?? 0);
@@ -482,9 +492,9 @@ function AnalyticsTab() {
 
     // Trial → Premium funnel
     const profiles = profRes.data ?? [];
-    const trialUsers = new Set(profiles.filter((p: any) => p.trial_until).map((p: any) => p.id));
+    const trialUsers = new Set(profiles.filter((p) => p.trial_until).map((p) => p.id));
     const subUsers = new Set(
-      (subRes.data ?? []).filter((s: any) => s.status === "active").map((s: any) => s.user_id),
+      (subRes.data ?? []).filter((s) => s.status === "active").map((s) => s.user_id),
     );
     const converted = [...trialUsers].filter((u) => subUsers.has(u as string)).length;
     const trials = trialUsers.size;
@@ -498,16 +508,16 @@ function AnalyticsTab() {
     const cohorts = [1, 7, 14, 30].filter((n) => n <= days);
     const recent7 = new Date(Date.now() - 7 * 86400000);
     const returnedUsers = new Set(
-      sessions.filter((s: any) => new Date(s.created_at) > recent7).map((s: any) => s.user_id),
+      sessions.filter((s) => new Date(s.created_at) > recent7).map((s) => s.user_id),
     );
     const retention = cohorts.map((n) => {
       const cohortStart = new Date(Date.now() - n * 86400000);
       const cohortEnd = new Date(Date.now() - (n - 1) * 86400000);
-      const cohort = profiles.filter((p: any) => {
+      const cohort = profiles.filter((p) => {
         const c = new Date(p.created_at);
         return c >= cohortStart && c < cohortEnd;
       });
-      const returned = cohort.filter((p: any) => returnedUsers.has(p.id)).length;
+      const returned = cohort.filter((p) => returnedUsers.has(p.id)).length;
       return {
         day: `D-${n}`,
         pct: cohort.length > 0 ? Math.round((returned / cohort.length) * 100) : 0,
@@ -516,11 +526,11 @@ function AnalyticsTab() {
 
     setData({ daily, weekly, bySchool, funnel, retention });
     setLoading(false);
-  };
+  }, [days]);
 
   useEffect(() => {
-    load();
-  }, [days]);
+    void load();
+  }, [load]);
 
   return (
     <div className="space-y-4">
@@ -685,11 +695,11 @@ function UsersTab() {
       supabase.from("schools").select("id, name"),
       supabase.from("class_members").select("student_id, class_id, classes(school_id)").limit(5000),
     ]);
-    setRows((profRes.data as any) ?? []);
-    setClasses((clsRes.data as any) ?? []);
-    setSchools((schRes.data as any) ?? []);
+    setRows(profRes.data ?? []);
+    setClasses(clsRes.data ?? []);
+    setSchools(schRes.data ?? []);
     const map: Record<string, { classId: string; schoolId: string | null }> = {};
-    (memRes.data ?? []).forEach((cm: any) => {
+    (memRes.data ?? []).forEach((cm) => {
       map[cm.student_id] = { classId: cm.class_id, schoolId: cm.classes?.school_id ?? null };
     });
     setClassMap(map);
@@ -1007,8 +1017,17 @@ function UsersTab() {
 }
 
 /* ───────────────── Subscriptions ───────────────── */
+type SubRow = {
+  id: string;
+  user_id: string;
+  price_id: string;
+  status: string;
+  environment: string;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean | null;
+};
 function SubsTab() {
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<SubRow[]>([]);
   const [loading, setLoading] = useState(true);
   const load = async () => {
     setLoading(true);
@@ -1078,7 +1097,7 @@ type ContentItem = {
   subject_id: string | null;
   lesson_id: string | null;
   title: string;
-  body: any;
+  body: Json;
   grade: number | null;
   active: boolean;
   sort_order: number;
@@ -1092,12 +1111,9 @@ function ContentTab() {
 
   const load = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("content_items" as any)
-      .select("*")
-      .order("sort_order");
+    const { data, error } = await supabase.from("content_items").select("*").order("sort_order");
     if (error) toast.error(error.message);
-    setRows(((data as any) ?? []) as ContentItem[]);
+    setRows((data ?? []) as ContentItem[]);
     setLoading(false);
   };
   useEffect(() => {
@@ -1123,17 +1139,14 @@ function ContentTab() {
   };
   const remove = async (id: string) => {
     if (!confirm("Apagar este conteúdo?")) return;
-    const { error } = await supabase
-      .from("content_items" as any)
-      .delete()
-      .eq("id", id);
+    const { error } = await supabase.from("content_items").delete().eq("id", id);
     if (error) return toast.error(error.message);
     toast.success("Apagado");
     load();
   };
   const toggleActive = async (it: ContentItem) => {
     const { error } = await supabase
-      .from("content_items" as any)
+      .from("content_items")
       .update({ active: !it.active })
       .eq("id", it.id);
     if (error) return toast.error(error.message);
@@ -1247,7 +1260,7 @@ function ContentDialog({
   const save = async () => {
     if (!draft.title?.trim()) return toast.error("Título obrigatório");
     if (!draft.type) return toast.error("Tipo obrigatório");
-    let body: any;
+    let body: Json;
     try {
       body = JSON.parse(bodyText || "{}");
     } catch {
@@ -1266,11 +1279,8 @@ function ContentDialog({
       body,
     };
     const res = draft.id
-      ? await supabase
-          .from("content_items" as any)
-          .update(payload)
-          .eq("id", draft.id)
-      : await supabase.from("content_items" as any).insert(payload);
+      ? await supabase.from("content_items").update(payload).eq("id", draft.id)
+      : await supabase.from("content_items").insert(payload);
     setBusy(false);
     if (res.error) return toast.error(res.error.message);
     toast.success("Guardado");
@@ -1379,8 +1389,16 @@ function ContentDialog({
 }
 
 /* ───────────────── Challenges ───────────────── */
+type ChallengeRow = {
+  id: string;
+  subject_id: string;
+  lesson_id: string;
+  kind: string;
+  status: string;
+  created_at: string;
+};
 function ChallengesTab() {
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<ChallengeRow[]>([]);
   const [loading, setLoading] = useState(true);
   const load = async () => {
     setLoading(true);
@@ -1426,15 +1444,21 @@ function ChallengesTab() {
 }
 
 /* ───────────────── Schools ───────────────── */
+type SchoolWithClasses = {
+  id: string;
+  name: string;
+  invite_code: string;
+  classes: { id: string; name: string; grade: number }[] | null;
+};
 function SchoolsTab() {
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<SchoolWithClasses[]>([]);
   useEffect(() => {
     (async () => {
       const { data } = await supabase
         .from("schools")
         .select("*, classes(id, name, grade)")
         .order("created_at", { ascending: false });
-      setRows(data ?? []);
+      setRows((data ?? []) as SchoolWithClasses[]);
     })();
   }, []);
   return (
@@ -1478,7 +1502,7 @@ function ShopTab() {
   const load = async () => {
     setLoading(true);
     const { data } = await supabase.from("shop_items").select("*").order("sort_order");
-    setRows(((data as any) ?? []) as ShopRow[]);
+    setRows((data ?? []) as ShopRow[]);
     setLoading(false);
   };
   useEffect(() => {
@@ -1494,7 +1518,7 @@ function ShopTab() {
   const toggleActive = async (it: ShopRow) => {
     const { error } = await supabase
       .from("shop_items")
-      .update({ active: !it.active } as any)
+      .update({ active: !it.active })
       .eq("id", it.id);
     if (error) return toast.error(error.message);
     load();
@@ -1626,12 +1650,12 @@ function ShopDialog({
   const save = async () => {
     if (errors.length) return toast.error(errors[0]);
     setBusy(true);
-    const payload: any = {
-      id: draft.id,
-      name: draft.name,
-      type: draft.type,
-      price: draft.price,
-      emoji: draft.emoji,
+    const payload = {
+      id: draft.id!,
+      name: draft.name!,
+      type: draft.type!,
+      price: draft.price!,
+      emoji: draft.emoji!,
       premium: draft.premium ?? false,
       mascot: draft.mascot || null,
       sort_order: draft.sort_order ?? 0,
@@ -1791,8 +1815,18 @@ function ShopDialog({
 }
 
 /* ───────────────── Achievements ───────────────── */
+type AchievementRow = {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+  coin_reward: number;
+  xp_reward: number;
+  requirement_type: string;
+  requirement_value: number;
+};
 function AchievementsTab() {
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<AchievementRow[]>([]);
   useEffect(() => {
     (async () => {
       const { data } = await supabase.from("achievements").select("*").order("sort_order");
@@ -1823,8 +1857,14 @@ function AchievementsTab() {
 }
 
 /* ───────────────── Roles ───────────────── */
+type UserRoleRow = {
+  id: string;
+  user_id: string;
+  role: string;
+  created_at: string;
+};
 function RolesTab() {
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<UserRoleRow[]>([]);
   const [userId, setUserId] = useState("");
   const load = async () => {
     const { data } = await supabase
@@ -1899,8 +1939,8 @@ type AuditRow = {
   entity: string;
   entity_id: string | null;
   action: string;
-  before: any;
-  after: any;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
   created_at: string;
 };
 type AuditCursor = { created_at: string; id: string } | null;
@@ -1941,7 +1981,9 @@ function AuditTab() {
     try {
       const raw = localStorage.getItem(COLS_KEY);
       if (raw) return JSON.parse(raw);
-    } catch {}
+    } catch {
+      /* ignora — melhor esforço */
+    }
     return Object.fromEntries(COLS.map((c) => [c.key, c.key !== "audit_id"]));
   });
   const [colOrder, setColOrder] = useState<string[]>(() => {
@@ -1957,18 +1999,24 @@ function AuditTab() {
         });
         return merged;
       }
-    } catch {}
+    } catch {
+      /* ignora — melhor esforço */
+    }
     return DEFAULT_ORDER;
   });
   useEffect(() => {
     try {
       localStorage.setItem(COLS_KEY, JSON.stringify(visibleCols));
-    } catch {}
+    } catch {
+      /* ignora — melhor esforço */
+    }
   }, [visibleCols]);
   useEffect(() => {
     try {
       localStorage.setItem(COLS_ORDER_KEY, JSON.stringify(colOrder));
-    } catch {}
+    } catch {
+      /* ignora — melhor esforço */
+    }
   }, [colOrder]);
   const toggleCol = (k: string) => setVisibleCols((v) => ({ ...v, [k]: !v[k] }));
   const showCol = (k: string) => visibleCols[k] !== false;
@@ -2019,7 +2067,7 @@ function AuditTab() {
       setLoading(true);
 
       let q = supabase
-        .from("audit_log" as any)
+        .from("audit_log")
         .select("*")
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
@@ -2060,7 +2108,7 @@ function AuditTab() {
         setLoading(false);
         return;
       }
-      const list = ((data as any) ?? []) as AuditRow[];
+      const list = (data ?? []) as unknown as AuditRow[];
       const more = list.length > PAGE_SIZE;
       const pageRows = more ? list.slice(0, PAGE_SIZE) : list;
       setRows(pageRows);
@@ -2072,7 +2120,7 @@ function AuditTab() {
         if (cancelled) return;
         setActors((prev) => {
           const map = { ...prev };
-          (profs ?? []).forEach((p: any) => {
+          (profs ?? []).forEach((p) => {
             map[p.id] = p.name || p.id.slice(0, 8);
           });
           return map;
@@ -2106,7 +2154,7 @@ function AuditTab() {
       const a = r.after ?? {};
       const trial =
         b.trial_until !== a.trial_until
-          ? `trial: ${b.trial_until ? new Date(b.trial_until).toLocaleDateString("pt-PT") : "—"} → ${a.trial_until ? new Date(a.trial_until).toLocaleDateString("pt-PT") : "—"}`
+          ? `trial: ${b.trial_until ? new Date(b.trial_until as string).toLocaleDateString("pt-PT") : "—"} → ${a.trial_until ? new Date(a.trial_until as string).toLocaleDateString("pt-PT") : "—"}`
           : "";
       const prem =
         b.is_premium !== a.is_premium ? `premium: ${b.is_premium} → ${a.is_premium}` : "";

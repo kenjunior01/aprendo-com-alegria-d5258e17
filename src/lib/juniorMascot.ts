@@ -15,30 +15,63 @@ export interface JuniorMascotStateBase {
   unlockedScenes: SceneId[];
 }
 export interface JuniorMascotComputed extends JuniorMascotStateBase {
-  level: number;          // 1..10+
-  emotion: Emotion;       // derived from recency / progress
-  xp: number;             // derived from sessions and games played
-  nextLevelAt: number;    // xp needed for next level
+  level: number; // 1..10+
+  emotion: Emotion; // derived from recency / progress
+  xp: number; // derived from sessions and games played
+  nextLevelAt: number; // xp needed for next level
   unlockedScenes: SceneId[];
-  greeting: string;       // PT greeting tailored to emotion + scene
-  encouragement: string;  // PT phrase for after a play session
+  greeting: string; // PT greeting tailored to emotion + scene
+  encouragement: string; // PT phrase for after a play session
 }
 
 export interface SceneMeta {
-  id: SceneId; name: string; emoji: string; gradient: string;
+  id: SceneId;
+  name: string;
+  emoji: string;
+  gradient: string;
   unlockLevel: number;
 }
 export const SCENES: SceneMeta[] = [
-  { id: "jardim",   name: "Jardim Mágico",  emoji: "🌷", gradient: "from-success/30 via-secondary/30 to-accent/30", unlockLevel: 1 },
-  { id: "praia",    name: "Praia Dourada",  emoji: "🏖️", gradient: "from-amber-200/40 via-sky-200/40 to-cyan-200/40", unlockLevel: 3 },
-  { id: "floresta", name: "Floresta dos Sonhos", emoji: "🌳", gradient: "from-emerald-300/40 via-lime-200/30 to-secondary/30", unlockLevel: 5 },
-  { id: "castelo",  name: "Castelo Encantado", emoji: "🏰", gradient: "from-rose-200/40 via-fuchsia-200/30 to-violet-300/40", unlockLevel: 7 },
-  { id: "espaco",   name: "Aventura Espacial",  emoji: "🚀", gradient: "from-indigo-400/40 via-purple-400/30 to-slate-700/40", unlockLevel: 9 },
+  {
+    id: "jardim",
+    name: "Jardim Mágico",
+    emoji: "🌷",
+    gradient: "from-success/30 via-secondary/30 to-accent/30",
+    unlockLevel: 1,
+  },
+  {
+    id: "praia",
+    name: "Praia Dourada",
+    emoji: "🏖️",
+    gradient: "from-amber-200/40 via-sky-200/40 to-cyan-200/40",
+    unlockLevel: 3,
+  },
+  {
+    id: "floresta",
+    name: "Floresta dos Sonhos",
+    emoji: "🌳",
+    gradient: "from-emerald-300/40 via-lime-200/30 to-secondary/30",
+    unlockLevel: 5,
+  },
+  {
+    id: "castelo",
+    name: "Castelo Encantado",
+    emoji: "🏰",
+    gradient: "from-rose-200/40 via-fuchsia-200/30 to-violet-300/40",
+    unlockLevel: 7,
+  },
+  {
+    id: "espaco",
+    name: "Aventura Espacial",
+    emoji: "🚀",
+    gradient: "from-indigo-400/40 via-purple-400/30 to-slate-700/40",
+    unlockLevel: 9,
+  },
 ];
 
 const VOICES: Record<VoiceTone, { rate: number; pitch: number; label: string }> = {
-  doce:     { rate: 0.85, pitch: 1.25, label: "Voz doce" },
-  energica: { rate: 1.05, pitch: 1.10, label: "Voz energética" },
+  doce: { rate: 0.85, pitch: 1.25, label: "Voz doce" },
+  energica: { rate: 1.05, pitch: 1.1, label: "Voz energética" },
   sussurro: { rate: 0.75, pitch: 0.95, label: "Voz suave" },
 };
 
@@ -53,7 +86,9 @@ export function listVoices() {
 const STATE_KEY = (childId: string) => `alegria-junior-mascot::${childId}`;
 
 const defaults = (): JuniorMascotStateBase => ({
-  scene: "jardim", voice: "doce", unlockedScenes: ["jardim"],
+  scene: "jardim",
+  voice: "doce",
+  unlockedScenes: ["jardim"],
 });
 
 export function loadMascotState(childId: string): JuniorMascotStateBase {
@@ -62,7 +97,9 @@ export function loadMascotState(childId: string): JuniorMascotStateBase {
     const raw = localStorage.getItem(STATE_KEY(childId));
     if (!raw) return defaults();
     return { ...defaults(), ...JSON.parse(raw) };
-  } catch { return defaults(); }
+  } catch {
+    return defaults();
+  }
 }
 export function saveMascotState(childId: string, s: JuniorMascotStateBase) {
   if (typeof window === "undefined") return;
@@ -81,7 +118,7 @@ export function setVoice(childId: string, voice: VoiceTone) {
 
 export function xpFromProgress(p: JuniorProgress): number {
   // points são a fonte primária; jogos únicos / sessões / highlights / streak somam bónus
-  const base = (p.points ?? 0);
+  const base = p.points ?? 0;
   const unique = (p.playedGames?.length ?? 0) * 10;
   const repeats = Math.max(0, (p.totalSessions ?? 0) - (p.playedGames?.length ?? 0)) * 3;
   const hl = (p.highlights?.length ?? 0) * 5;
@@ -91,7 +128,9 @@ export function xpFromProgress(p: JuniorProgress): number {
 }
 export function levelFromXp(xp: number): { level: number; nextLevelAt: number; xpInLevel: number } {
   // 0→100, 100→250, 250→450, …  delta cresce 50 por nível
-  let lv = 1, threshold = 0, step = 100;
+  let lv = 1,
+    threshold = 0,
+    step = 100;
   while (xp >= threshold + step && lv < 50) {
     threshold += step;
     step += 50;
@@ -116,24 +155,29 @@ function emotionFor(p: JuniorProgress, level: number): Emotion {
 }
 
 const GREETINGS: Record<Emotion, string[]> = {
-  feliz:        ["Olá, amiguinho! Vamos brincar?", "Que bom ver-te! Estou tão feliz!"],
+  feliz: ["Olá, amiguinho! Vamos brincar?", "Que bom ver-te! Estou tão feliz!"],
   entusiasmado: ["Yupiiii! Vamos jogar agora?", "Estou cheio de energia! Vem comigo!"],
-  curioso:      ["Hmm… o que vamos descobrir hoje?", "Tenho uma surpresa nova para ti!"],
-  orgulhoso:    ["Estou tão orgulhoso de ti!", "És incrível, sabias?"],
-  calmo:        ["Olá, tudo bem? Vamos com calma.", "Vamos aprender devagarinho."],
-  sonolento:    ["Há tanto tempo! Tive saudades…", "Vamos acordar a aventura!"],
+  curioso: ["Hmm… o que vamos descobrir hoje?", "Tenho uma surpresa nova para ti!"],
+  orgulhoso: ["Estou tão orgulhoso de ti!", "És incrível, sabias?"],
+  calmo: ["Olá, tudo bem? Vamos com calma.", "Vamos aprender devagarinho."],
+  sonolento: ["Há tanto tempo! Tive saudades…", "Vamos acordar a aventura!"],
 };
 const ENCOURAGEMENTS: Record<Emotion, string[]> = {
-  feliz:        ["Boa! Continua assim!", "Adoro brincar contigo!"],
+  feliz: ["Boa! Continua assim!", "Adoro brincar contigo!"],
   entusiasmado: ["Uau, és um campeão!", "Mais, mais, mais!"],
-  curioso:      ["Que descoberta fantástica!", "Aprendeste algo novo!"],
-  orgulhoso:    ["Estás a ficar mestre!", "Que talento incrível!"],
-  calmo:        ["Muito bem, com calma chega-se longe.", "Cada passo conta."],
-  sonolento:    ["Bem-vindo de volta!", "Que bom termos jogado!"],
+  curioso: ["Que descoberta fantástica!", "Aprendeste algo novo!"],
+  orgulhoso: ["Estás a ficar mestre!", "Que talento incrível!"],
+  calmo: ["Muito bem, com calma chega-se longe.", "Cada passo conta."],
+  sonolento: ["Bem-vindo de volta!", "Que bom termos jogado!"],
 };
-function pick<T>(arr: T[], seed: number): T { return arr[seed % arr.length]; }
+function pick<T>(arr: T[], seed: number): T {
+  return arr[seed % arr.length];
+}
 
-export function computeMascotState(childId: string, progress: JuniorProgress): JuniorMascotComputed {
+export function computeMascotState(
+  childId: string,
+  progress: JuniorProgress,
+): JuniorMascotComputed {
   const base = loadMascotState(childId);
   const xp = xpFromProgress(progress);
   const { level, nextLevelAt } = levelFromXp(xp);
@@ -165,5 +209,10 @@ export function autoUnlockScenes(childId: string, progress: JuniorProgress) {
 }
 
 export const EMOTION_EMOJI: Record<Emotion, string> = {
-  feliz: "😊", entusiasmado: "🤩", curioso: "🧐", orgulhoso: "🥹", calmo: "😌", sonolento: "😴",
+  feliz: "😊",
+  entusiasmado: "🤩",
+  curioso: "🧐",
+  orgulhoso: "🥹",
+  calmo: "😌",
+  sonolento: "😴",
 };

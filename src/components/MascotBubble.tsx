@@ -86,7 +86,10 @@ export function MascotBubble({
               config.bubble,
               "font-display leading-snug",
             )}
-            onClick={() => { setVisible(false); onDismiss?.(); }}
+            onClick={() => {
+              setVisible(false);
+              onDismiss?.();
+            }}
             role="alert"
           >
             {/* Bubble tail */}
@@ -141,7 +144,7 @@ const ENCOURAGEMENT_MESSAGES = {
 };
 
 // ─── Random encouragement for a given mascot ───
-export function getRandomEncouragement(id: MascotId): string {
+function getRandomEncouragement(id: MascotId): string {
   const messages = ENCOURAGEMENT_MESSAGES[id];
   return messages[Math.floor(Math.random() * messages.length)];
 }

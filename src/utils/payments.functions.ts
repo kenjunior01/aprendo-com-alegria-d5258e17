@@ -3,17 +3,19 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { type StripeEnv, createStripeClient } from "@/lib/stripe.server";
 
 export const createCheckoutSession = createServerFn({ method: "POST" })
-  .inputValidator((data: {
-    priceId: string;
-    quantity?: number;
-    customerEmail?: string;
-    userId?: string;
-    returnUrl: string;
-    environment: StripeEnv;
-  }) => {
-    if (!/^[a-zA-Z0-9_-]+$/.test(data.priceId)) throw new Error("Invalid priceId");
-    return data;
-  })
+  .inputValidator(
+    (data: {
+      priceId: string;
+      quantity?: number;
+      customerEmail?: string;
+      userId?: string;
+      returnUrl: string;
+      environment: StripeEnv;
+    }) => {
+      if (!/^[a-zA-Z0-9_-]+$/.test(data.priceId)) throw new Error("Invalid priceId");
+      return data;
+    },
+  )
   .handler(async ({ data }) => {
     const stripe = createStripeClient(data.environment);
 
@@ -37,7 +39,7 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
         metadata: { userId: data.userId },
         ...(isRecurring && { subscription_data: { metadata: { userId: data.userId } } }),
       }),
-    } as any);
+    });
 
     return session.client_secret;
   });
@@ -92,7 +94,9 @@ export const listUserInvoices = createServerFn({ method: "POST" })
       .eq("environment", data.environment);
 
     const customers = Array.from(
-      new Set((subs ?? []).map((s: any) => s.stripe_customer_id).filter((c: string) => c && c !== "lifetime"))
+      new Set(
+        (subs ?? []).map((s) => s.stripe_customer_id).filter((c: string) => c && c !== "lifetime"),
+      ),
     );
     if (!customers.length) return [];
 
@@ -122,7 +126,7 @@ export const listUserInvoices = createServerFn({ method: "POST" })
 
       // Charges sem invoice (pagamentos one-time, p.ex. vitalício)
       for (const ch of charges.data) {
-        if ((ch as any).invoice) continue; // já contabilizado acima
+        if ((ch as unknown as { invoice?: string | null }).invoice) continue; // já contabilizado acima
         records.push({
           id: ch.id,
           date: new Date(ch.created * 1000).toISOString(),
@@ -155,7 +159,7 @@ export const setupProductTaxCodes = createServerFn({ method: "POST" })
     const products = await stripe.products.list({ limit: 100 });
     const updated: string[] = [];
     for (const p of products.data) {
-      if ((p as any).tax_code === TAX_CODE) continue;
+      if (p.tax_code === TAX_CODE) continue;
       await stripe.products.update(p.id, { tax_code: TAX_CODE });
       updated.push(p.name);
     }

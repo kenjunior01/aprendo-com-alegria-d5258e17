@@ -72,7 +72,7 @@ const emptyLesson = (classId: string) => ({
 });
 
 /** CSV mínimo mas robusto: ; ou , com aspas; BOM; deteta separador. */
-export function parseExercisesCsv(text: string): { questions: DraftQuestion[]; errors: string[] } {
+function parseExercisesCsv(text: string): { questions: DraftQuestion[]; errors: string[] } {
   const clean = text.replace(/^\uFEFF/, "").trim();
   if (!clean) return { questions: [], errors: ["Ficheiro vazio."] };
   const firstLine = clean.split(/\r?\n/)[0];

@@ -98,7 +98,7 @@ export const listActiveLeagues = createServerFn({ method: "GET" })
     const { supabase } = context;
     const today = new Date().toISOString().slice(0, 10);
     const { data } = await supabase
-      .from("leagues" as any)
+      .from("leagues")
       .select("*")
       .gte("ends_on", today)
       .order("ends_on", { ascending: true })
@@ -125,7 +125,7 @@ export const joinWeeklyLeague = createServerFn({ method: "POST" })
 
     if (data.inviteCode) {
       const { data: byCode } = await supabase
-        .from("leagues" as any)
+        .from("leagues")
         .select("*")
         .eq("invite_code", data.inviteCode.toUpperCase())
         .gte("ends_on", today)
@@ -135,7 +135,7 @@ export const joinWeeklyLeague = createServerFn({ method: "POST" })
     } else {
       const ageGroup = data.ageGroup ?? ageToGroup(data.childAge);
       const { data: existing } = await supabase
-        .from("leagues" as any)
+        .from("leagues")
         .select("*")
         .eq("age_group", ageGroup)
         .gte("ends_on", today)
@@ -153,7 +153,7 @@ export const joinWeeklyLeague = createServerFn({ method: "POST" })
         if (add < 2) add += 7; // criada ao domingo → evita liga de 1-2 dias
         ends.setUTCDate(ends.getUTCDate() + add);
         const { data: created, error } = await supabase
-          .from("leagues" as any)
+          .from("leagues")
           .insert({
             name: `Liga ${ageGroup} — semana de ${today}`,
             age_group: ageGroup,
@@ -169,7 +169,7 @@ export const joinWeeklyLeague = createServerFn({ method: "POST" })
     }
 
     // Insere a participação (idempotente via UNIQUE league_id+user_id+child_id).
-    await supabase.from("league_members" as any).insert({
+    await supabase.from("league_members").insert({
       league_id: league.id,
       user_id: userId,
       child_id: data.childId ?? null,
@@ -180,7 +180,7 @@ export const joinWeeklyLeague = createServerFn({ method: "POST" })
 
     // Garante pelo menos 5 participantes — preenche com bots calibrados.
     const { data: members } = await supabase
-      .from("league_members" as any)
+      .from("league_members")
       .select("id")
       .eq("league_id", league.id);
     const needed = Math.max(0, 5 - (members?.length ?? 0));
@@ -194,7 +194,7 @@ export const joinWeeklyLeague = createServerFn({ method: "POST" })
         // Score inicial moderado — challenge sem ser intransponível.
         score: 10 + Math.floor(Math.random() * 30),
       }));
-      await supabase.from("league_members" as any).insert(bots);
+      await supabase.from("league_members").insert(bots);
     }
 
     return { ok: true as const, league };
@@ -219,7 +219,7 @@ export const addLeagueScore = createServerFn({ method: "POST" })
 
     // Encontra a participação dessa criança (ou única do utilizador).
     let q = supabase
-      .from("league_members" as any)
+      .from("league_members")
       .select("id, score, games_played, last_played_at")
       .eq("league_id", data.leagueId)
       .eq("user_id", userId);
@@ -253,7 +253,7 @@ export const addLeagueScore = createServerFn({ method: "POST" })
     }
 
     await supabase
-      .from("league_members" as any)
+      .from("league_members")
       .update({
         score: newScore,
         games_played: (me.games_played ?? 0) + 1,
@@ -263,7 +263,7 @@ export const addLeagueScore = createServerFn({ method: "POST" })
 
     // Recalcula bots com dificuldade dinâmica face ao líder atual.
     const { data: all } = await supabase
-      .from("league_members" as any)
+      .from("league_members")
       .select("id, score, user_id, bot_difficulty")
       .eq("league_id", data.leagueId);
     const list = (all ?? []) as unknown as Array<{
@@ -283,7 +283,7 @@ export const addLeagueScore = createServerFn({ method: "POST" })
       });
       if (bump > 0) {
         await supabase
-          .from("league_members" as any)
+          .from("league_members")
           .update({ score: (b.score ?? 0) + bump })
           .eq("id", b.id);
       }
@@ -303,7 +303,7 @@ export const getLeagueLeaderboard = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     const { data: members } = await supabase
-      .from("league_members" as any)
+      .from("league_members")
       .select("*")
       .eq("league_id", data.leagueId)
       .order("score", { ascending: false })

@@ -1,4 +1,3 @@
-
 import { motion, AnimatePresence } from "framer-motion";
 import { STICKERS, type StickerCategory } from "@/lib/stickers";
 import { type Profile } from "@/lib/storage";
@@ -15,14 +14,14 @@ export function StickerAlbum({ profile, onClose }: Props) {
   const [filter, setFilter] = useState<StickerCategory | "todos">("todos");
   const unlocked = new Set(profile.unlockedStickers);
 
-  const CATEGORIES = [
+  const CATEGORIES: { id: StickerCategory | "todos"; label: string; emoji: string }[] = [
     { id: "todos", label: "Todos", emoji: "📚" },
     { id: "fauna", label: "Fauna", emoji: "🦁" },
     { id: "monumentos", label: "Monumentos", emoji: "🏛️" },
     { id: "cultura", label: "Cultura", emoji: "🎸" },
   ];
 
-  const filteredStickers = STICKERS.filter(s => filter === "todos" || s.category === filter);
+  const filteredStickers = STICKERS.filter((s) => filter === "todos" || s.category === filter);
 
   return (
     <motion.div
@@ -41,20 +40,26 @@ export function StickerAlbum({ profile, onClose }: Props) {
             </p>
           </div>
         </div>
-        <button onClick={onClose} className="rounded-full bg-white/20 p-2 hover:bg-white/30" aria-label="Fechar">
+        <button
+          onClick={onClose}
+          className="rounded-full bg-white/20 p-2 hover:bg-white/30"
+          aria-label="Fechar"
+        >
           <X className="h-6 w-6" />
         </button>
       </header>
 
       {/* Tabs */}
       <div className="flex gap-2 overflow-x-auto p-4 bg-white/50 backdrop-blur-sm border-b border-indigo-100 shrink-0">
-        {CATEGORIES.map(cat => (
+        {CATEGORIES.map((cat) => (
           <button
             key={cat.id}
-            onClick={() => setFilter(cat.id as any)}
+            onClick={() => setFilter(cat.id)}
             className={cn(
               "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-all shrink-0",
-              filter === cat.id ? "bg-indigo-600 text-white shadow-lg scale-105" : "bg-white text-indigo-400 border border-indigo-100 hover:bg-indigo-50"
+              filter === cat.id
+                ? "bg-indigo-600 text-white shadow-lg scale-105"
+                : "bg-white text-indigo-400 border border-indigo-100 hover:bg-indigo-50",
             )}
           >
             <span>{cat.emoji}</span>
@@ -64,8 +69,12 @@ export function StickerAlbum({ profile, onClose }: Props) {
       </div>
 
       <div className="flex-1 overflow-y-auto p-6 scrollbar-none">
-        <div role="list" aria-live="polite" className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-          {filteredStickers.map(s => {
+        <div
+          role="list"
+          aria-live="polite"
+          className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4"
+        >
+          {filteredStickers.map((s) => {
             const isUnlocked = unlocked.has(s.id);
             return (
               <motion.div
@@ -76,7 +85,7 @@ export function StickerAlbum({ profile, onClose }: Props) {
                   "relative aspect-[3/4] rounded-2xl border-2 p-4 flex flex-col items-center justify-center text-center transition-all",
                   isUnlocked
                     ? "bg-white border-indigo-200 shadow-md"
-                    : "bg-slate-200/50 border-dashed border-slate-300 opacity-40 grayscale"
+                    : "bg-slate-200/50 border-dashed border-slate-300 opacity-40 grayscale",
                 )}
               >
                 <div className="text-5xl mb-3">{isUnlocked ? s.emoji : "❓"}</div>
@@ -84,9 +93,9 @@ export function StickerAlbum({ profile, onClose }: Props) {
                   {isUnlocked ? s.name : "Bloqueado"}
                 </p>
                 {isUnlocked && s.rarity === "lendario" && (
-                   <div className="absolute top-2 right-2">
-                     <Sparkles className="h-4 w-4 text-yellow-500 animate-pulse" />
-                   </div>
+                  <div className="absolute top-2 right-2">
+                    <Sparkles className="h-4 w-4 text-yellow-500 animate-pulse" />
+                  </div>
                 )}
                 {isUnlocked && (
                   <p className="mt-2 text-[9px] text-indigo-400 font-medium leading-tight">

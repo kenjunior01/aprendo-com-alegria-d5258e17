@@ -58,14 +58,21 @@ export function RegionInterestsPanel({ profile, onChange, compact }: Props) {
   };
 
   return (
-    <section className={cn("card-chunky rounded-3xl border border-border bg-card p-4 sm:p-5", compact && "p-3 sm:p-4")}>
+    <section
+      className={cn(
+        "card-chunky rounded-3xl border border-border bg-card p-4 sm:p-5",
+        compact && "p-3 sm:p-4",
+      )}
+    >
       <header className="mb-3 flex items-center gap-2">
         <Globe2 className="h-5 w-5 text-primary" />
         <h2 className="font-display text-lg sm:text-xl">Personalização</h2>
       </header>
 
       <div className="mb-4">
-        <p className="mb-2 text-xs font-display uppercase tracking-wide text-muted-foreground">País / currículo</p>
+        <p className="mb-2 text-xs font-display uppercase tracking-wide text-muted-foreground">
+          País / currículo
+        </p>
         <div role="list" className="grid grid-cols-3 gap-2 sm:grid-cols-6">
           {REGION_SELECT.map((code) => {
             const r = REGIONS[code];
@@ -104,7 +111,9 @@ export function RegionInterestsPanel({ profile, onChange, compact }: Props) {
                 role="listitem"
                 className={cn(
                   "inline-flex items-center gap-1 rounded-full border-2 px-3 py-1 font-display text-xs transition-transform active:scale-95",
-                  on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background",
+                  on
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-background",
                 )}
                 aria-pressed={on}
               >
@@ -118,7 +127,11 @@ export function RegionInterestsPanel({ profile, onChange, compact }: Props) {
       </div>
 
       {dirty && (
-        <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="flex justify-end">
+        <motion.div
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex justify-end"
+        >
           <button
             onClick={save}
             className="rounded-full bg-primary px-4 py-1.5 font-display text-sm text-primary-foreground active:scale-95"

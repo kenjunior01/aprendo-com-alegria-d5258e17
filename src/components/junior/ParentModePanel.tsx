@@ -41,7 +41,10 @@ export function ParentModePanel({ gameId, title }: { gameId: string; title: stri
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-end justify-center bg-background/80 p-3 sm:items-center"
-            onClick={() => { stopSpeech(); setOpen(false); }}
+            onClick={() => {
+              stopSpeech();
+              setOpen(false);
+            }}
           >
             <motion.div
               initial={{ y: 20, opacity: 0 }}
@@ -52,31 +55,55 @@ export function ParentModePanel({ gameId, title }: { gameId: string; title: stri
             >
               <header className="flex items-center justify-between">
                 <p className="font-display text-lg">👨‍👩‍👧 Modo Pais — {title}</p>
-                <button onClick={() => { stopSpeech(); setOpen(false); }} aria-label="Fechar"
-                  className="rounded-full p-1 hover:bg-muted">
+                <button
+                  onClick={() => {
+                    stopSpeech();
+                    setOpen(false);
+                  }}
+                  aria-label="Fechar"
+                  className="rounded-full p-1 hover:bg-muted"
+                >
                   <X className="h-5 w-5" />
                 </button>
               </header>
 
-              <Section icon={<Lightbulb className="h-4 w-4" />} title="Objetivo" body={script.goal} />
-              <Section icon={<Sparkles className="h-4 w-4" />} title="Como começar" body={script.setup} />
+              <Section
+                icon={<Lightbulb className="h-4 w-4" />}
+                title="Objetivo"
+                body={script.goal}
+              />
+              <Section
+                icon={<Sparkles className="h-4 w-4" />}
+                title="Como começar"
+                body={script.setup}
+              />
               <div>
                 <p className="mb-1 inline-flex items-center gap-1 font-display text-sm text-muted-foreground">
                   <MessageCircle className="h-4 w-4" /> Frases sugeridas
                 </p>
                 <ul className="space-y-1 text-sm">
-                  {script.during.map((s, i) => <li key={i} className="rounded-xl bg-muted/60 px-3 py-1.5">{s}</li>)}
+                  {script.during.map((s, i) => (
+                    <li key={i} className="rounded-xl bg-muted/60 px-3 py-1.5">
+                      {s}
+                    </li>
+                  ))}
                 </ul>
               </div>
               <div>
                 <p className="mb-1 font-display text-sm text-muted-foreground">Reforço positivo</p>
                 <p className="text-sm">{script.praise.join(" · ")}</p>
               </div>
-              <Section icon={<Home className="h-4 w-4" />} title="Em casa" body={script.extension} />
+              <Section
+                icon={<Home className="h-4 w-4" />}
+                title="Em casa"
+                body={script.extension}
+              />
 
               <div className="flex justify-end gap-2 pt-1">
-                <button onClick={readAll}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-primary px-4 py-2 text-sm font-display text-primary-foreground">
+                <button
+                  onClick={readAll}
+                  className="inline-flex items-center gap-2 rounded-2xl bg-primary px-4 py-2 text-sm font-display text-primary-foreground"
+                >
                   <Volume2 className="h-4 w-4" /> Ouvir tudo
                 </button>
               </div>
@@ -91,7 +118,9 @@ export function ParentModePanel({ gameId, title }: { gameId: string; title: stri
 function Section({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
   return (
     <div>
-      <p className="mb-1 inline-flex items-center gap-1 font-display text-sm text-muted-foreground">{icon} {title}</p>
+      <p className="mb-1 inline-flex items-center gap-1 font-display text-sm text-muted-foreground">
+        {icon} {title}
+      </p>
       <p className="text-sm">{body}</p>
     </div>
   );

@@ -11,10 +11,18 @@ interface Props {
   className?: string;
 }
 
-export function AchievementShareCard({ childName, xp, streak, unlockedCount, totalCount, className }: Props) {
+export function AchievementShareCard({
+  childName,
+  xp,
+  streak,
+  unlockedCount,
+  totalCount,
+  className,
+}: Props) {
   const [copied, setCopied] = useState(false);
 
-  const text = `🌟 ${childName} no Kidoz!\n` +
+  const text =
+    `🌟 ${childName} no Kidoz!\n` +
     `🏅 ${unlockedCount}/${totalCount} medalhas conquistadas\n` +
     `⭐ ${xp} XP · 🔥 ${streak} dias seguidos\n` +
     `Aprende a brincar em https://kidoz.online`;

@@ -16,17 +16,56 @@ export interface MascotEnergy {
   hint: string;
 }
 
-const MOOD_TABLE: { min: number; mood: MascotMood; emoji: string; label: string; hint: string }[] = [
-  { min: 90, mood: "super",     emoji: "⚡", label: "Super carregado!", hint: "Está cheio de energia — vamos a uma missão difícil!" },
-  { min: 70, mood: "bouncing",  emoji: "🤸", label: "Saltitante",       hint: "Está pronto para mais aventuras contigo!" },
-  { min: 45, mood: "happy",     emoji: "😊", label: "Feliz",            hint: "Mais uma liçãozinha vai deixá-lo ainda melhor." },
-  { min: 25, mood: "calm",      emoji: "😌", label: "Calmo",            hint: "Está a precisar de uma lição rápida para se animar." },
-  { min: 10, mood: "sleepy",    emoji: "😴", label: "Sonolento",        hint: "Está a bocejar… completa uma lição para o acordar!" },
-  { min: 0,  mood: "exhausted", emoji: "🥱", label: "Cansadinho",       hint: "Voltaste! Vamos brincar para ele recuperar a energia." },
-];
+const MOOD_TABLE: { min: number; mood: MascotMood; emoji: string; label: string; hint: string }[] =
+  [
+    {
+      min: 90,
+      mood: "super",
+      emoji: "⚡",
+      label: "Super carregado!",
+      hint: "Está cheio de energia — vamos a uma missão difícil!",
+    },
+    {
+      min: 70,
+      mood: "bouncing",
+      emoji: "🤸",
+      label: "Saltitante",
+      hint: "Está pronto para mais aventuras contigo!",
+    },
+    {
+      min: 45,
+      mood: "happy",
+      emoji: "😊",
+      label: "Feliz",
+      hint: "Mais uma liçãozinha vai deixá-lo ainda melhor.",
+    },
+    {
+      min: 25,
+      mood: "calm",
+      emoji: "😌",
+      label: "Calmo",
+      hint: "Está a precisar de uma lição rápida para se animar.",
+    },
+    {
+      min: 10,
+      mood: "sleepy",
+      emoji: "😴",
+      label: "Sonolento",
+      hint: "Está a bocejar… completa uma lição para o acordar!",
+    },
+    {
+      min: 0,
+      mood: "exhausted",
+      emoji: "🥱",
+      label: "Cansadinho",
+      hint: "Voltaste! Vamos brincar para ele recuperar a energia.",
+    },
+  ];
 
 /** Calcula a energia 0..100 com base no perfil persistido. */
-export function computeMascotEnergy(p: Pick<Profile, "xp" | "streak" | "lastPlayed" | "completedLessons">): MascotEnergy {
+export function computeMascotEnergy(
+  p: Pick<Profile, "xp" | "streak" | "lastPlayed" | "completedLessons">,
+): MascotEnergy {
   const xp = p.xp ?? 0;
   const streak = p.streak ?? 0;
   const lessons = p.completedLessons?.length ?? 0;

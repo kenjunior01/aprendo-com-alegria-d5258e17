@@ -13,7 +13,10 @@ interface FeedItem {
   at: string;
 }
 
-interface ChildSummary { id: string; name: string }
+interface ChildSummary {
+  id: string;
+  name: string;
+}
 
 const SUBJECT_EMOJI: Record<string, string> = {
   portugues: "📖",
@@ -36,7 +39,14 @@ export function ParentRealtimeFeed({ childList }: { childList: ChildSummary[] })
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "practice_sessions" },
         (payload) => {
-          const row = payload.new as { id: string; user_id: string; subject_id: string; correct: number; total: number; created_at: string };
+          const row = payload.new as {
+            id: string;
+            user_id: string;
+            subject_id: string;
+            correct: number;
+            total: number;
+            created_at: string;
+          };
           if (!childIds.includes(row.user_id)) return;
           const name = childMap.get(row.user_id) ?? "Criança";
           const acc = row.total ? Math.round((row.correct / row.total) * 100) : 0;
@@ -56,7 +66,12 @@ export function ParentRealtimeFeed({ childList }: { childList: ChildSummary[] })
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "user_achievements" },
         (payload) => {
-          const row = payload.new as { id: string; user_id: string; achievement_code: string; unlocked_at: string };
+          const row = payload.new as {
+            id: string;
+            user_id: string;
+            achievement_code: string;
+            unlocked_at: string;
+          };
           if (!childIds.includes(row.user_id)) return;
           const name = childMap.get(row.user_id) ?? "Criança";
           push({
@@ -93,7 +108,9 @@ export function ParentRealtimeFeed({ childList }: { childList: ChildSummary[] })
       <div className="mb-3 flex items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 font-display text-lg">
           <Bell className="h-5 w-5 text-primary" /> Notificações em tempo real
-          <span className={`ml-2 inline-block h-2 w-2 rounded-full ${enabled ? "bg-success" : "bg-muted-foreground"}`} />
+          <span
+            className={`ml-2 inline-block h-2 w-2 rounded-full ${enabled ? "bg-success" : "bg-muted-foreground"}`}
+          />
         </h3>
         <button
           onClick={requestNotif}
@@ -123,7 +140,9 @@ export function ParentRealtimeFeed({ childList }: { childList: ChildSummary[] })
                 <span className="text-xl">{it.emoji}</span>
                 <div className="min-w-0 flex-1">
                   <p className="leading-tight">{it.text}</p>
-                  <p className="text-[10px] text-muted-foreground">{new Date(it.at).toLocaleString("pt-PT")}</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    {new Date(it.at).toLocaleString("pt-PT")}
+                  </p>
                 </div>
                 {it.kind === "achievement" && <Trophy className="h-4 w-4 text-xp" />}
               </motion.li>
@@ -145,6 +164,10 @@ function labelSubject(id: string) {
 function notify(title: string, body: string) {
   if (typeof Notification === "undefined") return;
   if (Notification.permission === "granted") {
-    try { new Notification(title, { body, icon: "/favicon-192.png" }); } catch { /* noop */ }
+    try {
+      new Notification(title, { body, icon: "/favicon-192.png" });
+    } catch {
+      /* noop */
+    }
   }
 }

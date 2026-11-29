@@ -22,7 +22,10 @@ export function QuickChildSignup({ onCreated, onClose }: Props) {
 
   const submit = async () => {
     setError(null);
-    if (!name.trim()) { setError("Escreve o nome da criança."); return; }
+    if (!name.trim()) {
+      setError("Escreve o nome da criança.");
+      return;
+    }
     setBusy(true);
     try {
       const r = await createChildProfile({ data: { name: name.trim(), age, mascot, grade } });
@@ -36,11 +39,16 @@ export function QuickChildSignup({ onCreated, onClose }: Props) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
       className="card-chunky relative rounded-3xl border-2 border-border bg-gradient-to-br from-secondary/30 to-card p-5"
     >
       {onClose && (
-        <button onClick={onClose} className="absolute right-3 top-3 text-muted-foreground hover:text-foreground" aria-label="Fechar">
+        <button
+          onClick={onClose}
+          className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+          aria-label="Fechar"
+        >
           <X className="h-5 w-5" />
         </button>
       )}
@@ -66,7 +74,10 @@ export function QuickChildSignup({ onCreated, onClose }: Props) {
       <label className="mt-3 block">
         <span className="font-display text-sm">Idade ({grade}.º ano)</span>
         <input
-          type="range" min={3} max={16} value={age}
+          type="range"
+          min={3}
+          max={16}
+          value={age}
           onChange={(e) => setAge(Number(e.target.value))}
           className="mt-2 w-full accent-primary"
         />
@@ -82,7 +93,9 @@ export function QuickChildSignup({ onCreated, onClose }: Props) {
               onClick={() => setMascot(m.id)}
               role="listitem"
               className={`flex flex-col items-center gap-1 rounded-2xl border-2 p-2 transition-colors ${
-                mascot === m.id ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-muted"
+                mascot === m.id
+                  ? "border-primary bg-primary/10"
+                  : "border-border bg-card hover:bg-muted"
               }`}
             >
               <Mascot id={m.id} size="md" />
@@ -92,7 +105,11 @@ export function QuickChildSignup({ onCreated, onClose }: Props) {
         </div>
       </div>
 
-      {error && <p className="mt-3 rounded-xl bg-destructive/10 p-2 text-center text-sm text-destructive">{error}</p>}
+      {error && (
+        <p className="mt-3 rounded-xl bg-destructive/10 p-2 text-center text-sm text-destructive">
+          {error}
+        </p>
+      )}
 
       <ChunkyButton onClick={submit} disabled={busy} className="mt-4 w-full">
         {busy ? "A criar…" : "Criar perfil ✨"}

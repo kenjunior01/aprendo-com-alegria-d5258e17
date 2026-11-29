@@ -56,7 +56,13 @@ function FoxSVG(props: React.SVGProps<SVGSVGElement>) {
       {/* Nose */}
       <ellipse cx="50" cy="60" rx="4" ry="3" fill="#2D1B0E" />
       {/* Smile */}
-      <path d="M44 65 Q50 72 56 65" stroke="#2D1B0E" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <path
+        d="M44 65 Q50 72 56 65"
+        stroke="#2D1B0E"
+        strokeWidth="2"
+        fill="none"
+        strokeLinecap="round"
+      />
       {/* Cheek blush */}
       <ellipse cx="32" cy="62" rx="5" ry="3" fill="#FF9B9B" opacity="0.5" />
       <ellipse cx="68" cy="62" rx="5" ry="3" fill="#FF9B9B" opacity="0.5" />
@@ -121,7 +127,13 @@ function BunnySVG(props: React.SVGProps<SVGSVGElement>) {
       <line x1="70" y1="60" x2="56" y2="62" stroke="#D1D5DB" strokeWidth="1" />
       <line x1="70" y1="65" x2="56" y2="64" stroke="#D1D5DB" strokeWidth="1" />
       {/* Mouth */}
-      <path d="M46 64 Q50 69 54 64" stroke="#2D1B0E" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+      <path
+        d="M46 64 Q50 69 54 64"
+        stroke="#2D1B0E"
+        strokeWidth="1.5"
+        fill="none"
+        strokeLinecap="round"
+      />
       {/* Cheek blush */}
       <ellipse cx="32" cy="62" rx="5" ry="3" fill="#FF9B9B" opacity="0.4" />
       <ellipse cx="68" cy="62" rx="5" ry="3" fill="#FF9B9B" opacity="0.4" />
@@ -147,7 +159,13 @@ function TurtleSVG(props: React.SVGProps<SVGSVGElement>) {
       <circle cx="44.5" cy="25.5" r="1.5" fill="white" />
       <circle cx="58.5" cy="25.5" r="1.5" fill="white" />
       {/* Smile */}
-      <path d="M44 35 Q50 40 56 35" stroke="#2D1B0E" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <path
+        d="M44 35 Q50 40 56 35"
+        stroke="#2D1B0E"
+        strokeWidth="2"
+        fill="none"
+        strokeLinecap="round"
+      />
       {/* Cheek blush */}
       <ellipse cx="36" cy="33" rx="4" ry="3" fill="#FF9B9B" opacity="0.4" />
       <ellipse cx="64" cy="33" rx="4" ry="3" fill="#FF9B9B" opacity="0.4" />
@@ -155,7 +173,13 @@ function TurtleSVG(props: React.SVGProps<SVGSVGElement>) {
       <ellipse cx="25" cy="72" rx="8" ry="6" fill="#6EE7B7" />
       <ellipse cx="75" cy="72" rx="8" ry="6" fill="#6EE7B7" />
       {/* Tail */}
-      <path d="M50 80 Q48 88 45 85" stroke="#6EE7B7" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <path
+        d="M50 80 Q48 88 45 85"
+        stroke="#6EE7B7"
+        strokeWidth="3"
+        fill="none"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

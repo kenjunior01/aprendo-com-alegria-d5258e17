@@ -55,7 +55,10 @@ export function ChapterIntroOverlay({ open, variant, story, mascotId, childName,
                 <Sparkles className="h-3 w-3" />
                 {variant === "intro" ? "Nova aventura" : "Capítulo concluído"}
               </span>
-              <h2 id="chapter-intro-title" className="mt-3 font-display text-2xl leading-tight sm:text-3xl">
+              <h2
+                id="chapter-intro-title"
+                className="mt-3 font-display text-2xl leading-tight sm:text-3xl"
+              >
                 {title}
               </h2>
               <p className="mt-2 text-sm text-muted-foreground sm:text-base">

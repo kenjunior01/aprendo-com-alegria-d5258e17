@@ -32,34 +32,153 @@ export const GRID_H = 6;
 
 export const WORLD_CATALOG: WorldItem[] = [
   // Móveis
-  { id: "cama", name: "Cama fofa", emoji: "🛏️", category: "movel", price: 60, size: { w: 2, h: 1 } },
+  {
+    id: "cama",
+    name: "Cama fofa",
+    emoji: "🛏️",
+    category: "movel",
+    price: 60,
+    size: { w: 2, h: 1 },
+  },
   { id: "sofa", name: "Sofá", emoji: "🛋️", category: "movel", price: 80, size: { w: 2, h: 1 } },
-  { id: "secretaria", name: "Secretária", emoji: "🪑", category: "movel", price: 40, size: { w: 1, h: 1 } },
-  { id: "estante", name: "Estante de livros", emoji: "📚", category: "movel", price: 70, size: { w: 1, h: 1 } },
+  {
+    id: "secretaria",
+    name: "Secretária",
+    emoji: "🪑",
+    category: "movel",
+    price: 40,
+    size: { w: 1, h: 1 },
+  },
+  {
+    id: "estante",
+    name: "Estante de livros",
+    emoji: "📚",
+    category: "movel",
+    price: 70,
+    size: { w: 1, h: 1 },
+  },
   { id: "mesa", name: "Mesa", emoji: "🍽️", category: "movel", price: 50, size: { w: 1, h: 1 } },
   { id: "tv", name: "Televisão", emoji: "📺", category: "movel", price: 90, size: { w: 1, h: 1 } },
   // Plantas
   { id: "planta1", name: "Cato", emoji: "🌵", category: "planta", price: 20, size: { w: 1, h: 1 } },
   { id: "planta2", name: "Vaso", emoji: "🪴", category: "planta", price: 25, size: { w: 1, h: 1 } },
-  { id: "arvore", name: "Árvore", emoji: "🌳", category: "planta", price: 60, size: { w: 1, h: 1 } },
+  {
+    id: "arvore",
+    name: "Árvore",
+    emoji: "🌳",
+    category: "planta",
+    price: 60,
+    size: { w: 1, h: 1 },
+  },
   { id: "flor", name: "Flor", emoji: "🌸", category: "planta", price: 15, size: { w: 1, h: 1 } },
   // Decoração
-  { id: "candeeiro", name: "Candeeiro", emoji: "💡", category: "decoracao", price: 30, size: { w: 1, h: 1 } },
-  { id: "quadro", name: "Quadro", emoji: "🖼️", category: "decoracao", price: 35, size: { w: 1, h: 1 } },
-  { id: "relogio", name: "Relógio", emoji: "🕰️", category: "decoracao", price: 45, size: { w: 1, h: 1 } },
+  {
+    id: "candeeiro",
+    name: "Candeeiro",
+    emoji: "💡",
+    category: "decoracao",
+    price: 30,
+    size: { w: 1, h: 1 },
+  },
+  {
+    id: "quadro",
+    name: "Quadro",
+    emoji: "🖼️",
+    category: "decoracao",
+    price: 35,
+    size: { w: 1, h: 1 },
+  },
+  {
+    id: "relogio",
+    name: "Relógio",
+    emoji: "🕰️",
+    category: "decoracao",
+    price: 45,
+    size: { w: 1, h: 1 },
+  },
   { id: "bola", name: "Bola", emoji: "⚽", category: "decoracao", price: 20, size: { w: 1, h: 1 } },
-  { id: "robot", name: "Robô", emoji: "🤖", category: "decoracao", price: 70, size: { w: 1, h: 1 } },
-  { id: "balao", name: "Balão", emoji: "🎈", category: "decoracao", price: 10, size: { w: 1, h: 1 } },
-  { id: "presente", name: "Presente", emoji: "🎁", category: "decoracao", price: 25, size: { w: 1, h: 1 } },
+  {
+    id: "robot",
+    name: "Robô",
+    emoji: "🤖",
+    category: "decoracao",
+    price: 70,
+    size: { w: 1, h: 1 },
+  },
+  {
+    id: "balao",
+    name: "Balão",
+    emoji: "🎈",
+    category: "decoracao",
+    price: 10,
+    size: { w: 1, h: 1 },
+  },
+  {
+    id: "presente",
+    name: "Presente",
+    emoji: "🎁",
+    category: "decoracao",
+    price: 25,
+    size: { w: 1, h: 1 },
+  },
   // Fundos (não ocupam grelha)
-  { id: "bg-day", name: "Fundo Dia", emoji: "☀️", category: "fundo", price: 0, size: { w: 0, h: 0 } },
-  { id: "bg-night", name: "Fundo Noite", emoji: "🌙", category: "fundo", price: 100, size: { w: 0, h: 0 } },
-  { id: "bg-space", name: "Fundo Espaço", emoji: "🚀", category: "fundo", price: 200, size: { w: 0, h: 0 } },
-  { id: "bg-forest", name: "Fundo Floresta", emoji: "🌲", category: "fundo", price: 150, size: { w: 0, h: 0 } },
+  {
+    id: "bg-day",
+    name: "Fundo Dia",
+    emoji: "☀️",
+    category: "fundo",
+    price: 0,
+    size: { w: 0, h: 0 },
+  },
+  {
+    id: "bg-night",
+    name: "Fundo Noite",
+    emoji: "🌙",
+    category: "fundo",
+    price: 100,
+    size: { w: 0, h: 0 },
+  },
+  {
+    id: "bg-space",
+    name: "Fundo Espaço",
+    emoji: "🚀",
+    category: "fundo",
+    price: 200,
+    size: { w: 0, h: 0 },
+  },
+  {
+    id: "bg-forest",
+    name: "Fundo Floresta",
+    emoji: "🌲",
+    category: "fundo",
+    price: 150,
+    size: { w: 0, h: 0 },
+  },
   // Tapetes
-  { id: "rug-red", name: "Tapete Vermelho", emoji: "🟥", category: "tapete", price: 50, size: { w: 0, h: 0 } },
-  { id: "rug-blue", name: "Tapete Azul", emoji: "🟦", category: "tapete", price: 50, size: { w: 0, h: 0 } },
-  { id: "rug-green", name: "Tapete Verde", emoji: "🟩", category: "tapete", price: 50, size: { w: 0, h: 0 } },
+  {
+    id: "rug-red",
+    name: "Tapete Vermelho",
+    emoji: "🟥",
+    category: "tapete",
+    price: 50,
+    size: { w: 0, h: 0 },
+  },
+  {
+    id: "rug-blue",
+    name: "Tapete Azul",
+    emoji: "🟦",
+    category: "tapete",
+    price: 50,
+    size: { w: 0, h: 0 },
+  },
+  {
+    id: "rug-green",
+    name: "Tapete Verde",
+    emoji: "🟩",
+    category: "tapete",
+    price: 50,
+    size: { w: 0, h: 0 },
+  },
 ];
 
 export const defaultWorldState = (): WorldState => ({
@@ -99,7 +218,13 @@ export function rugColor(rugId?: string): string {
 }
 
 // Verifica se uma posição cabe na grelha sem sobrepor outros itens.
-export function canPlace(state: WorldState, item: WorldItem, x: number, y: number, ignoreIndex = -1): boolean {
+export function canPlace(
+  state: WorldState,
+  item: WorldItem,
+  x: number,
+  y: number,
+  ignoreIndex = -1,
+): boolean {
   if (x < 0 || y < 0 || x + item.size.w > GRID_W || y + item.size.h > GRID_H) return false;
   for (let i = 0; i < state.placed.length; i++) {
     if (i === ignoreIndex) continue;
@@ -117,7 +242,9 @@ export function canPlace(state: WorldState, item: WorldItem, x: number, y: numbe
 
 export async function pullWorldState(): Promise<WorldState | null> {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return null;
     const { data, error } = await supabase
       .from("profiles")
@@ -135,7 +262,9 @@ export async function pullWorldState(): Promise<WorldState | null> {
 
 export async function pushWorldState(state: WorldState): Promise<void> {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return;
     await supabase
       .from("profiles")

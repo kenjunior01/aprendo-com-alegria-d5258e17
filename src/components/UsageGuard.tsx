@@ -22,11 +22,21 @@ export function UsageGuard() {
   useEffect(() => {
     const localId = setInterval(() => setProfile(loadProfile()), 30_000);
     const cloudId = setInterval(() => {
-      void pullProfileFromCloud().then((p) => { if (p) setProfile(p); });
+      void pullProfileFromCloud().then((p) => {
+        if (p) setProfile(p);
+      });
     }, 5 * 60_000);
     // Initial cloud sync shortly after mount
-    const t = setTimeout(() => { void pullProfileFromCloud().then((p) => { if (p) setProfile(p); }); }, 1500);
-    return () => { clearInterval(localId); clearInterval(cloudId); clearTimeout(t); };
+    const t = setTimeout(() => {
+      void pullProfileFromCloud().then((p) => {
+        if (p) setProfile(p);
+      });
+    }, 1500);
+    return () => {
+      clearInterval(localId);
+      clearInterval(cloudId);
+      clearTimeout(t);
+    };
   }, []);
 
   // Heartbeat: every 15s, if document is visible, count usage and re-render.
@@ -42,9 +52,14 @@ export function UsageGuard() {
       setTick((t) => t + 1);
     };
     const id = setInterval(heartbeat, 15_000);
-    const onVis = () => { lastActiveRef.current = Date.now(); };
+    const onVis = () => {
+      lastActiveRef.current = Date.now();
+    };
     document.addEventListener("visibilitychange", onVis);
-    return () => { clearInterval(id); document.removeEventListener("visibilitychange", onVis); };
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, []);
 
   if (!profile || profile.role !== "child") return null;
@@ -59,7 +74,10 @@ export function UsageGuard() {
     return (
       <ParentGate
         expectedPin={profile.parentPin ?? null}
-        onPass={() => { setOverrideUntil(Date.now() + 15 * 60_000); setShowGate(false); }}
+        onPass={() => {
+          setOverrideUntil(Date.now() + 15 * 60_000);
+          setShowGate(false);
+        }}
         onCancel={() => setShowGate(false)}
       />
     );

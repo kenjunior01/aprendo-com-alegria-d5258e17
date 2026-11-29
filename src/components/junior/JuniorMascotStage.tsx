@@ -24,18 +24,22 @@ interface Props {
 
 export function JuniorMascotStage({ child, progress }: Props) {
   const [tick, setTick] = useState(0);
-  const state = useMemo(
-    () => computeMascotState(child.id, progress),
-    [child.id, progress, tick],
-  );
+  const state = useMemo(() => {
+    void tick; // força recálculo ao trocar de cena/voz
+    return computeMascotState(child.id, progress);
+  }, [child.id, progress, tick]);
 
   // Auto-unlock newly available scenes when progress changes
-  useEffect(() => { autoUnlockScenes(child.id, progress); }, [child.id, progress]);
+  useEffect(() => {
+    autoUnlockScenes(child.id, progress);
+  }, [child.id, progress]);
 
   // Greet once per mount/child
   useEffect(() => {
     const v = getVoiceParams(state.voice);
-    const t = setTimeout(() => { void speak(state.greeting, v); }, 400);
+    const t = setTimeout(() => {
+      void speak(state.greeting, v);
+    }, 400);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [child.id]);
@@ -58,7 +62,9 @@ export function JuniorMascotStage({ child, progress }: Props) {
   };
 
   return (
-    <div className={`card-chunky relative overflow-hidden rounded-3xl border-2 border-border bg-gradient-to-br ${sceneMeta.gradient} p-5`}>
+    <div
+      className={`card-chunky relative overflow-hidden rounded-3xl border-2 border-border bg-gradient-to-br ${sceneMeta.gradient} p-5`}
+    >
       <div className="flex flex-wrap items-center gap-4">
         <div className="relative">
           <motion.div
@@ -76,7 +82,9 @@ export function JuniorMascotStage({ child, progress }: Props) {
           <p className="text-xs font-display uppercase tracking-wide text-muted-foreground">
             {sceneMeta.emoji} {sceneMeta.name}
           </p>
-          <h3 className="font-display text-2xl">Nível {state.level} · {state.xp} XP</h3>
+          <h3 className="font-display text-2xl">
+            Nível {state.level} · {state.xp} XP
+          </h3>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-background/50">
             <motion.div
               initial={{ width: 0 }}
@@ -121,8 +129,11 @@ export function JuniorMascotStage({ child, progress }: Props) {
                   onClick={() => onPickScene(s.id)}
                   disabled={!unlocked}
                   className={`rounded-full px-3 py-1.5 font-display text-xs transition ${
-                    active ? "bg-primary text-primary-foreground" :
-                    unlocked ? "bg-card hover:bg-muted" : "bg-muted/50 text-muted-foreground"
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : unlocked
+                        ? "bg-card hover:bg-muted"
+                        : "bg-muted/50 text-muted-foreground"
                   }`}
                   title={unlocked ? s.name : `Desbloqueia no Nível ${s.unlockLevel}`}
                 >

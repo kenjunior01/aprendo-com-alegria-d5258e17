@@ -40,7 +40,9 @@ export function ChildChallengesPanel({ childId, childName }: Props) {
       setSnap(d);
       setLoading(false);
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [childId]);
 
   const totalXp = snap?.totalXp ?? 0;
@@ -48,8 +50,11 @@ export function ChildChallengesPanel({ childId, childName }: Props) {
   const errors = snap?.errors ?? 0;
   const accuracy = wins + errors > 0 ? Math.round((wins / (wins + errors)) * 100) : 0;
 
-  const top = TRACKS
-    .map((t) => ({ ...t, level: snap?.levels?.[t.id] ?? 1, stars: snap?.bestStars?.[t.id] ?? 0 }))
+  const top = TRACKS.map((t) => ({
+    ...t,
+    level: snap?.levels?.[t.id] ?? 1,
+    stars: snap?.bestStars?.[t.id] ?? 0,
+  }))
     .sort((a, b) => b.level - a.level)
     .slice(0, 4);
 
@@ -80,23 +85,42 @@ export function ChildChallengesPanel({ childId, childName }: Props) {
       ) : (
         <>
           <div className="grid grid-cols-3 gap-2">
-            <KPI icon={<Sparkles className="h-4 w-4 text-primary" />} label="XP total" value={String(totalXp)} />
-            <KPI icon={<Flame className="h-4 w-4 text-orange-500" />} label="Vitórias" value={String(wins)} />
-            <KPI icon={<Target className="h-4 w-4 text-success" />} label="Precisão" value={`${accuracy}%`} />
+            <KPI
+              icon={<Sparkles className="h-4 w-4 text-primary" />}
+              label="XP total"
+              value={String(totalXp)}
+            />
+            <KPI
+              icon={<Flame className="h-4 w-4 text-orange-500" />}
+              label="Vitórias"
+              value={String(wins)}
+            />
+            <KPI
+              icon={<Target className="h-4 w-4 text-success" />}
+              label="Precisão"
+              value={`${accuracy}%`}
+            />
           </div>
 
           <div className="mt-3">
-            <p className="mb-2 text-[11px] uppercase tracking-wide text-muted-foreground">Top pistas</p>
+            <p className="mb-2 text-[11px] uppercase tracking-wide text-muted-foreground">
+              Top pistas
+            </p>
             <ul className="space-y-1.5">
               {top.map((t) => (
-                <li key={t.id} className="flex items-center justify-between rounded-xl border border-border bg-background/60 px-3 py-2">
+                <li
+                  key={t.id}
+                  className="flex items-center justify-between rounded-xl border border-border bg-background/60 px-3 py-2"
+                >
                   <span className="flex min-w-0 items-center gap-2">
                     <span className="text-lg">{t.emoji}</span>
                     <span className="truncate font-display text-sm">{t.name}</span>
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     Nv. <strong className="text-foreground">{t.level}</strong>
-                    {t.stars > 0 && <span className="ml-2">{"⭐".repeat(Math.min(3, t.stars))}</span>}
+                    {t.stars > 0 && (
+                      <span className="ml-2">{"⭐".repeat(Math.min(3, t.stars))}</span>
+                    )}
                   </span>
                 </li>
               ))}

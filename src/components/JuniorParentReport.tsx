@@ -2,8 +2,13 @@ import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Mascot } from "@/components/Mascot";
 import {
-  listJuniorChildren, loadJuniorProgress, GAMES, GARDENS, gardenProgressFor,
-  type JuniorChild, type JuniorProgress,
+  listJuniorChildren,
+  loadJuniorProgress,
+  GAMES,
+  GARDENS,
+  gardenProgressFor,
+  type JuniorChild,
+  type JuniorProgress,
 } from "@/lib/junior";
 import { loadStickers, STICKERS } from "@/lib/juniorRewards";
 import { pullJuniorCloud } from "@/lib/juniorCloud";
@@ -33,7 +38,9 @@ export function JuniorParentReport() {
       setItems(data);
       setLoading(false);
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   if (loading) return null;
@@ -55,18 +62,28 @@ export function JuniorParentReport() {
       {items.map(({ child, progress, stickers }) => {
         const stats = gardenProgressFor(progress);
         const last = progress.lastPlayedAt ? new Date(progress.lastPlayedAt) : null;
-        const lastStr = last ? last.toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" }) : "Ainda não brincou";
+        const lastStr = last
+          ? last.toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })
+          : "Ainda não brincou";
         return (
-          <article key={child.id} role="listitem" className="card-chunky rounded-3xl border-2 border-border bg-card p-4 sm:p-5">
+          <article
+            key={child.id}
+            role="listitem"
+            className="card-chunky rounded-3xl border-2 border-border bg-card p-4 sm:p-5"
+          >
             <header className="flex items-center gap-3">
               <Mascot id={child.mascot} size="md" />
               <div className="flex-1">
                 <h4 className="font-display text-xl">{child.name}</h4>
-                <p className="text-xs text-muted-foreground">{child.age} anos · Última sessão: {lastStr}</p>
+                <p className="text-xs text-muted-foreground">
+                  {child.age} anos · Última sessão: {lastStr}
+                </p>
               </div>
               <div className="text-right">
                 <p className="font-display text-2xl">⭐ {stickers.length}</p>
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Autocolantes</p>
+                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                  Autocolantes
+                </p>
               </div>
             </header>
 
@@ -80,8 +97,12 @@ export function JuniorParentReport() {
               {stats.map((s) => (
                 <div key={s.garden.id}>
                   <div className="flex justify-between text-xs">
-                    <span className="font-display">{s.garden.emoji} {s.garden.name}</span>
-                    <span className="text-muted-foreground">{s.played}/{s.total} · {s.pct}%</span>
+                    <span className="font-display">
+                      {s.garden.emoji} {s.garden.name}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {s.played}/{s.total} · {s.pct}%
+                    </span>
                   </div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
                     <div
@@ -95,7 +116,9 @@ export function JuniorParentReport() {
 
             {progress.highlights.length > 0 && (
               <div className="mt-4 rounded-2xl bg-muted/50 p-3">
-                <p className="text-xs font-display uppercase tracking-wide text-muted-foreground">Atividade recente</p>
+                <p className="text-xs font-display uppercase tracking-wide text-muted-foreground">
+                  Atividade recente
+                </p>
                 <ul className="mt-1 space-y-1 text-sm">
                   {progress.highlights.slice(0, 4).map((h, i) => {
                     const game = GAMES.find((g) => g.id === h.gameId);
@@ -121,7 +144,8 @@ export function JuniorParentReport() {
       })}
 
       <p className="text-center text-[10px] text-muted-foreground">
-        Total: {items.length} {items.length === 1 ? "criança" : "crianças"} · {GARDENS.length} jardins disponíveis
+        Total: {items.length} {items.length === 1 ? "criança" : "crianças"} · {GARDENS.length}{" "}
+        jardins disponíveis
       </p>
     </div>
   );

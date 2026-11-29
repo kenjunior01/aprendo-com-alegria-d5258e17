@@ -6,6 +6,11 @@ import { motion } from "framer-motion";
 import { Mic, MicOff, Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { detectRegion } from "@/lib/region";
+import type {
+  SpeechRecognitionEventLike,
+  SpeechRecognitionErrorEventLike,
+  SpeechRecognitionLike,
+} from "@/lib/voice";
 
 interface Props {
   expected: string;
@@ -15,9 +20,14 @@ interface Props {
   lang?: string;
 }
 
-function getRecognition(): any {
+type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
+
+function getRecognition(): SpeechRecognitionLike | null {
   if (typeof window === "undefined") return null;
-  const w = window as unknown as { SpeechRecognition?: any; webkitSpeechRecognition?: any };
+  const w = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionCtor;
+    webkitSpeechRecognition?: SpeechRecognitionCtor;
+  };
   const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
   if (!Ctor) return null;
   return new Ctor();
@@ -51,7 +61,10 @@ function phoneticHint(expected: string, said: string): string | null {
   if (!heard) return "Tenta falar mais alto e devagar.";
   if (heard === exp) return null;
   const swaps: Array<[RegExp, string]> = [
-    [/lh/g, "lh"], [/nh/g, "nh"], [/ç|c(?=[ei])/g, "s"], [/r{2,}/g, "rr forte"],
+    [/lh/g, "lh"],
+    [/nh/g, "nh"],
+    [/ç|c(?=[ei])/g, "s"],
+    [/r{2,}/g, "rr forte"],
   ];
   for (const [re, sound] of swaps) {
     if (exp.match(re) && !heard.match(re)) {
@@ -92,7 +105,7 @@ export function VoiceReader({ expected, onResult, className, lang }: Props) {
   const [matches, setMatches] = useState<boolean[] | null>(null);
   const [finished, setFinished] = useState(false);
   const startedAt = useRef<number>(0);
-  const recRef = useRef<any>(null);
+  const recRef = useRef<SpeechRecognitionLike | null>(null);
   const expectedRef = useRef(expected);
   expectedRef.current = expected;
   const onResultRef = useRef(onResult);
@@ -112,7 +125,7 @@ export function VoiceReader({ expected, onResult, className, lang }: Props) {
     rec.interimResults = true;
     rec.maxAlternatives = 1;
 
-    rec.onresult = (event: any) => {
+    rec.onresult = (event: SpeechRecognitionEventLike) => {
       let full = "";
       let isFinal = false;
       for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -132,7 +145,11 @@ export function VoiceReader({ expected, onResult, className, lang }: Props) {
         const acc = m.length ? m.filter(Boolean).length / m.length : 0;
         if (allOk) {
           setFinished(true);
-          try { rec.stop(); } catch { /* ignore */ }
+          try {
+            rec.stop();
+          } catch {
+            /* ignore */
+          }
           onResultRef.current?.(true, all.trim(), 1);
         } else if (isFinal) {
           onResultRef.current?.(acc >= 0.7, all.trim(), acc);
@@ -146,7 +163,11 @@ export function VoiceReader({ expected, onResult, className, lang }: Props) {
 
     recRef.current = rec;
     return () => {
-      try { rec.abort(); } catch { /* ignore */ }
+      try {
+        rec.abort();
+      } catch {
+        /* ignore */
+      }
     };
   }, [locale]);
 
@@ -171,13 +192,22 @@ export function VoiceReader({ expected, onResult, className, lang }: Props) {
     }
   };
   const stop = () => {
-    try { recRef.current?.stop(); } catch { /* ignore */ }
+    try {
+      recRef.current?.stop();
+    } catch {
+      /* ignore */
+    }
     setListening(false);
   };
 
   if (!supported) {
     return (
-      <div className={cn("rounded-2xl bg-muted px-4 py-3 text-center text-sm text-muted-foreground", className)}>
+      <div
+        className={cn(
+          "rounded-2xl bg-muted px-4 py-3 text-center text-sm text-muted-foreground",
+          className,
+        )}
+      >
         🎤 O teu navegador não suporta reconhecimento de voz. Tenta no Chrome, Edge ou Safari.
       </div>
     );
@@ -188,7 +218,8 @@ export function VoiceReader({ expected, onResult, className, lang }: Props) {
   const matchedCount = matches ? matches.filter(Boolean).length : 0;
   const accuracy = matches ? Math.round((matchedCount / matches.length) * 100) : null;
   const allOk = matches ? matches.every(Boolean) : false;
-  const elapsedSec = startedAt.current && (matches || finished) ? (Date.now() - startedAt.current) / 1000 : 0;
+  const elapsedSec =
+    startedAt.current && (matches || finished) ? (Date.now() - startedAt.current) / 1000 : 0;
   const wpm = elapsedSec > 0 ? Math.round((matchedCount / elapsedSec) * 60) : 0;
 
   return (
@@ -220,7 +251,10 @@ export function VoiceReader({ expected, onResult, className, lang }: Props) {
               key={i}
               animate={
                 m === true
-                  ? { scale: [1, 1.2, 1], color: ["currentColor", "var(--success, #16a34a)", "currentColor"] }
+                  ? {
+                      scale: [1, 1.2, 1],
+                      color: ["currentColor", "var(--success, #16a34a)", "currentColor"],
+                    }
                   : isNext
                     ? { scale: [1, 1.05, 1] }
                     : {}
@@ -229,7 +263,8 @@ export function VoiceReader({ expected, onResult, className, lang }: Props) {
               className={cn(
                 "inline-block transition-colors",
                 m === true && "text-success font-bold",
-                isNext && "text-primary underline decoration-primary decoration-2 underline-offset-4",
+                isNext &&
+                  "text-primary underline decoration-primary decoration-2 underline-offset-4",
                 m === false && !isNext && finished && "text-destructive line-through decoration-2",
               )}
             >
@@ -263,7 +298,11 @@ export function VoiceReader({ expected, onResult, className, lang }: Props) {
           animate={{ opacity: 1, y: 0 }}
           className={cn(
             "w-full rounded-2xl px-4 py-3 text-sm",
-            allOk ? "bg-success/15 text-success" : accuracy! >= 70 ? "bg-secondary/30 text-foreground" : "bg-destructive/10 text-destructive",
+            allOk
+              ? "bg-success/15 text-success"
+              : accuracy! >= 70
+                ? "bg-secondary/30 text-foreground"
+                : "bg-destructive/10 text-destructive",
           )}
         >
           <div className="flex items-center justify-center gap-2 font-display text-base">

@@ -36,7 +36,7 @@ export const listMySchools = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const { data, error } = await supabase
-      .from("schools" as any)
+      .from("schools")
       .select("*")
       .eq("owner_teacher_id", userId)
       .order("created_at", { ascending: false });
@@ -52,7 +52,7 @@ export const createSchool = createServerFn({ method: "POST" })
     // Ensure user is teacher
     await supabase.from("profiles").update({ role: "teacher" }).eq("id", userId);
     const { data: row, error } = await supabase
-      .from("schools" as any)
+      .from("schools")
       .insert({ name: data.name, owner_teacher_id: userId })
       .select()
       .single();
@@ -68,19 +68,16 @@ export const listClasses = createServerFn({ method: "POST" })
     // Diretor: vê TAMBÉM as turmas criadas por outros professores da(s) sua(s)
     // escola(s) — o RLS de classes já autoriza (teacher OU dono da escola).
     const { data: mySchools } = await supabase
-      .from("schools" as any)
+      .from("schools")
       .select("id")
       .eq("owner_teacher_id", userId);
     const schoolIds = ((mySchools ?? []) as unknown as Array<{ id: string }>).map((s) => s.id);
     let q = schoolIds.length
       ? supabase
-          .from("classes" as any)
+          .from("classes")
           .select("*")
           .or(`teacher_id.eq.${userId},school_id.in.(${schoolIds.join(",")})`)
-      : supabase
-          .from("classes" as any)
-          .select("*")
-          .eq("teacher_id", userId);
+      : supabase.from("classes").select("*").eq("teacher_id", userId);
     if (data.schoolId) q = q.eq("school_id", data.schoolId);
     const { data: rows } = await q.order("created_at", { ascending: false });
     const classes = (rows ?? []) as unknown as ClassRow[];
@@ -117,7 +114,7 @@ export const createClass = createServerFn({ method: "POST" })
     // (teacher_id = auth.uid()) mesmo noutra escola — sem esta verificação,
     // qualquer utilizador podia criar turmas dentro de escolas alheias.
     const { data: school } = await supabase
-      .from("schools" as any)
+      .from("schools")
       .select("id, owner_teacher_id")
       .eq("id", data.schoolId)
       .maybeSingle();
@@ -126,7 +123,7 @@ export const createClass = createServerFn({ method: "POST" })
       return { ok: false as const, error: "Escola não encontrada ou sem permissão." };
     }
     const { data: row, error } = await supabase
-      .from("classes" as any)
+      .from("classes")
       .insert({ school_id: data.schoolId, teacher_id: userId, name: data.name, grade: data.grade })
       .select()
       .single();
@@ -140,14 +137,14 @@ export const joinClassByCode = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     const { data: cls } = await supabase
-      .from("classes" as any)
+      .from("classes")
       .select("id, name")
       .eq("invite_code", data.code.trim().toLowerCase())
       .maybeSingle();
     if (!cls) return { ok: false as const, error: "Código inválido." };
     const c = cls as unknown as { id: string; name: string };
     const { error } = await supabase
-      .from("class_members" as any)
+      .from("class_members")
       .insert({ class_id: c.id, student_id: userId });
     if (error && !error.message.includes("duplicate"))
       return { ok: false as const, error: error.message };
@@ -179,7 +176,7 @@ export const getClassDashboard = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase } = context;
     const { data: members } = await supabase
-      .from("class_members" as any)
+      .from("class_members")
       .select("student_id")
       .eq("class_id", data.classId);
     const studentIds = ((members ?? []) as unknown as Array<{ student_id: string }>).map(
@@ -278,7 +275,7 @@ export const getSubjectRanking = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase } = context;
     const { data: members } = await supabase
-      .from("class_members" as any)
+      .from("class_members")
       .select("student_id")
       .eq("class_id", data.classId);
     const ids = ((members ?? []) as unknown as Array<{ student_id: string }>).map(
@@ -358,7 +355,7 @@ export const getClassTimeline = createServerFn({ method: "POST" })
       userIds = [data.studentId];
     } else {
       const { data: members } = await supabase
-        .from("class_members" as any)
+        .from("class_members")
         .select("student_id")
         .eq("class_id", data.classId);
       userIds = ((members ?? []) as unknown as Array<{ student_id: string }>).map(
@@ -409,7 +406,7 @@ export const removeClassMember = createServerFn({ method: "POST" })
     // .select() devolve as linhas APAGADAS — se vier vazio, o RLS filtrou tudo
     // (turma alheia) ou o aluno não existe na turma: erro honesto, nunca ok falso.
     const { data: removed, error } = await supabase
-      .from("class_members" as any)
+      .from("class_members")
       .delete()
       .eq("class_id", data.classId)
       .eq("student_id", data.studentId)
@@ -550,7 +547,7 @@ export const getTeacherAlerts = createServerFn({ method: "POST" })
     const { supabase } = context;
     const goal = data.minutesGoal ?? 60;
     const { data: members } = await supabase
-      .from("class_members" as any)
+      .from("class_members")
       .select("student_id")
       .eq("class_id", data.classId);
     const ids = ((members ?? []) as unknown as Array<{ student_id: string }>).map(
@@ -633,12 +630,12 @@ export const updateClass = createServerFn({ method: "POST" })
   )
   .handler(async ({ context, data }) => {
     const { supabase } = context;
-    const patch: Record<string, unknown> = {};
+    const patch: { name?: string; grade?: number } = {};
     if (data.name) patch.name = data.name;
     if (data.grade) patch.grade = data.grade;
     // .select() devolve as linhas alteradas — vazio = RLS bloqueou (turma alheia)
     const { data: updated, error } = await supabase
-      .from("classes" as any)
+      .from("classes")
       .update(patch)
       .eq("id", data.classId)
       .select("id");
@@ -656,7 +653,7 @@ export const deleteClass = createServerFn({ method: "POST" })
     const { supabase } = context;
     // .select() devolve as linhas apagadas — vazio = RLS bloqueou (turma alheia)
     const { data: deleted, error } = await supabase
-      .from("classes" as any)
+      .from("classes")
       .delete()
       .eq("id", data.classId)
       .select("id");

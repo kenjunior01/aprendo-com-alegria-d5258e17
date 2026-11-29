@@ -12,7 +12,12 @@ interface Props {
 }
 
 const MASCOT_EMOJI: Record<string, string> = {
-  fox: "🦊", owl: "🦉", bear: "🐻", cat: "🐱", dragon: "🐲", unicorn: "🦄",
+  fox: "🦊",
+  owl: "🦉",
+  bear: "🐻",
+  cat: "🐱",
+  dragon: "🐲",
+  unicorn: "🦄",
 };
 
 export function CertificateButton({ childName, grade, mascot }: Props) {

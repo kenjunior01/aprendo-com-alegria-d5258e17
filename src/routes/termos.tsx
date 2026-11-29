@@ -110,11 +110,10 @@ function TermosPage() {
           <h2 className="font-display text-xl sm:text-2xl">6. Pagamentos e assinaturas</h2>
           <p className="mt-3 text-sm leading-relaxed text-foreground/90">
             Os planos premium do Kidoz incluem o <strong>Família Premium</strong> (7,99€/mês, sem
-            fidelização, ou <strong>59,99€/ano</strong> — pagamento único que equivale a 5,00€/mês) e
-            o <strong>plano para Escolas</strong> (entre 1,19€ e 2,49€/aluno/mês
-            conforme o volume, com mínimo de 20
-            alunos), com IVA incluído quando aplicável. Os pagamentos são processados de forma
-            segura por Stripe e PayPal — o Kidoz não armazena dados de cartão.
+            fidelização, ou <strong>59,99€/ano</strong> — pagamento único que equivale a 5,00€/mês)
+            e o <strong>plano para Escolas</strong> (entre 1,19€ e 2,49€/aluno/mês conforme o
+            volume, com mínimo de 20 alunos), com IVA incluído quando aplicável. Os pagamentos são
+            processados de forma segura por Stripe e PayPal — o Kidoz não armazena dados de cartão.
           </p>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-foreground/90">
             <li>

@@ -82,9 +82,19 @@ export function StarRating({
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8 + total * 0.2 }}
-          className={cn("mt-1 font-display font-semibold", s.text, earned === 3 ? "text-xp" : earned === 2 ? "text-primary" : "text-muted-foreground")}
+          className={cn(
+            "mt-1 font-display font-semibold",
+            s.text,
+            earned === 3 ? "text-xp" : earned === 2 ? "text-primary" : "text-muted-foreground",
+          )}
         >
-          {earned === 3 ? "Perfeito!" : earned === 2 ? "Muito Bem!" : earned === 1 ? "Continua!" : ""}
+          {earned === 3
+            ? "Perfeito!"
+            : earned === 2
+              ? "Muito Bem!"
+              : earned === 1
+                ? "Continua!"
+                : ""}
         </motion.p>
       )}
     </div>

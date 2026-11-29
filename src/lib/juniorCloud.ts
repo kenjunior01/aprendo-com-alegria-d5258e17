@@ -4,8 +4,11 @@
 
 import { supabase } from "@/integrations/supabase/client";
 import {
-  listJuniorChildren, loadJuniorProgress, getActiveJuniorChildId,
-  type JuniorChild, type JuniorProgress,
+  listJuniorChildren,
+  loadJuniorProgress,
+  getActiveJuniorChildId,
+  type JuniorChild,
+  type JuniorProgress,
 } from "./junior";
 import { loadStickers } from "./juniorRewards";
 
@@ -19,9 +22,9 @@ interface JuniorCloudSnapshot {
 }
 
 const CHILDREN_KEY = "alegria-junior-children-v1";
-const ACTIVE_KEY   = "alegria-junior-active-v1";
-const progressKey  = (id: string) => `alegria-junior-progress::${id}`;
-const stickerKey   = (id: string) => `alegria-junior-stickers::${id}`;
+const ACTIVE_KEY = "alegria-junior-active-v1";
+const progressKey = (id: string) => `alegria-junior-progress::${id}`;
+const stickerKey = (id: string) => `alegria-junior-stickers::${id}`;
 
 function snapshotLocal(): JuniorCloudSnapshot {
   const children = listJuniorChildren();
@@ -58,7 +61,9 @@ let pushTimer: ReturnType<typeof setTimeout> | null = null;
 /** Faz push debounced (3s) — chama após cada escrita local. */
 export function scheduleJuniorCloudPush() {
   if (pushTimer) clearTimeout(pushTimer);
-  pushTimer = setTimeout(() => { void pushJuniorCloud(); }, 3000);
+  pushTimer = setTimeout(() => {
+    void pushJuniorCloud();
+  }, 3000);
 }
 
 export async function pushJuniorCloud(): Promise<boolean> {
@@ -70,7 +75,9 @@ export async function pushJuniorCloud(): Promise<boolean> {
       .from("junior_cloud")
       .upsert({ user_id: auth.user.id, data: snap as unknown as never }, { onConflict: "user_id" });
     return !error;
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }
 
 export async function pullJuniorCloud(): Promise<boolean> {
@@ -94,5 +101,7 @@ export async function pullJuniorCloud(): Promise<boolean> {
       return true;
     }
     return false;
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }

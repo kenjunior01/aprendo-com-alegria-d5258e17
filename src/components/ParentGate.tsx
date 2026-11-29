@@ -53,7 +53,7 @@ export function ParentGate({
         onCancel();
       }
     },
-    [onCancel]
+    [onCancel],
   );
 
   // Focus trap: keep Tab cycling within the dialog
@@ -64,7 +64,7 @@ export function ParentGate({
     const handleTab = (e: KeyboardEvent) => {
       if (e.key !== "Tab") return;
       const focusable = overlay.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
       );
       if (focusable.length === 0) return;
       const first = focusable[0];
@@ -164,20 +164,31 @@ export function ParentGate({
         )}
 
         {error && (
-          <p id={errorId} role="alert" aria-live="assertive" className="mt-3 text-center text-sm text-destructive">
+          <p
+            id={errorId}
+            role="alert"
+            aria-live="assertive"
+            className="mt-3 text-center text-sm text-destructive"
+          >
             {error}
           </p>
         )}
 
         <div className="mt-5 flex gap-2">
           {onCancel && (
-            <ChunkyButton tone="ghost" onClick={onCancel} className="flex-1">Cancelar</ChunkyButton>
+            <ChunkyButton tone="ghost" onClick={onCancel} className="flex-1">
+              Cancelar
+            </ChunkyButton>
           )}
-          <ChunkyButton onClick={verify} className="flex-1">Entrar</ChunkyButton>
+          <ChunkyButton onClick={verify} className="flex-1">
+            Entrar
+          </ChunkyButton>
         </div>
 
         <p className="mt-4 text-center text-[11px] text-muted-foreground">
-          {expectedPin ? "Esqueceste o PIN? Termina sessão e entra de novo como encarregado." : "Define um PIN no painel para acesso mais rápido."}
+          {expectedPin
+            ? "Esqueceste o PIN? Termina sessão e entra de novo como encarregado."
+            : "Define um PIN no painel para acesso mais rápido."}
         </p>
       </motion.div>
     </div>

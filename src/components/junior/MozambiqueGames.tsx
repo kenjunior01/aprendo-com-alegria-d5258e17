@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { recordJuniorPlay } from "@/lib/junior";
@@ -7,7 +6,12 @@ import { GameTutorial } from "./GameTutorial";
 import { shuffled as shuffle } from "@/lib/utils"; // Fisher–Yates justo
 
 function TapGame({
-  gameId, title, prompt, items, rounds = 5, onWin,
+  gameId,
+  title,
+  prompt,
+  items,
+  rounds = 5,
+  onWin,
   tutorial,
 }: {
   gameId: string;
@@ -24,8 +28,12 @@ function TapGame({
 
   const dynamicTarget = items[round % items.length];
   const tiles = useMemo(
-    () => shuffle([dynamicTarget, ...shuffle(items.filter((i) => i.id !== dynamicTarget.id)).slice(0, 2)]),
-    [round, dynamicTarget, items],
+    () =>
+      shuffle([
+        dynamicTarget,
+        ...shuffle(items.filter((i) => i.id !== dynamicTarget.id)).slice(0, 2),
+      ]),
+    [dynamicTarget, items],
   );
 
   useEffect(() => {
@@ -51,7 +59,12 @@ function TapGame({
 
   return (
     <div className="relative space-y-4">
-      <GameTutorial gameId={gameId} title={title} steps={tutorial} onStart={() => setStarted(true)} />
+      <GameTutorial
+        gameId={gameId}
+        title={title}
+        steps={tutorial}
+        onStart={() => setStarted(true)}
+      />
       <p className="text-center font-display text-xl">{prompt(dynamicTarget)}</p>
       <div className="grid grid-cols-3 gap-3">
         {tiles.map((t) => (
@@ -66,8 +79,14 @@ function TapGame({
           </motion.button>
         ))}
       </div>
-      <div className="text-center text-sm text-muted-foreground">Ronda {Math.min(round + 1, rounds)}/{rounds}</div>
-      {done && <p className="text-center font-display text-2xl text-success">🎉 Moçambique é fantástico!</p>}
+      <div className="text-center text-sm text-muted-foreground">
+        Ronda {Math.min(round + 1, rounds)}/{rounds}
+      </div>
+      {done && (
+        <p className="text-center font-display text-2xl text-success">
+          🎉 Moçambique é fantástico!
+        </p>
+      )}
     </div>
   );
 }
@@ -87,9 +106,15 @@ const PROVINCIAS = [
 ];
 
 export const GameProvinciasMZ = () => (
-  <TapGame gameId="mz-provincias" title="Províncias de Moçambique" items={PROVINCIAS}
+  <TapGame
+    gameId="mz-provincias"
+    title="Províncias de Moçambique"
+    items={PROVINCIAS}
     prompt={(t) => `Onde fica ${t.label}?`}
-    tutorial={[{ emoji: "🇲🇿", text: "Moçambique tem 10 províncias e a capital." }, { emoji: "👆", text: "Toca na província certa." }]}
+    tutorial={[
+      { emoji: "🇲🇿", text: "Moçambique tem 10 províncias e a capital." },
+      { emoji: "👆", text: "Toca na província certa." },
+    ]}
   />
 );
 
@@ -103,9 +128,15 @@ const COMIDA_MZ = [
 ];
 
 export const GameComidaMZ = () => (
-  <TapGame gameId="mz-comida" title="Sabores de Moçambique" items={COMIDA_MZ}
+  <TapGame
+    gameId="mz-comida"
+    title="Sabores de Moçambique"
+    items={COMIDA_MZ}
     prompt={(t) => `Onde está ${t.label}?`}
-    tutorial={[{ emoji: "🥘", text: "A comida de Moçambique é deliciosa!" }, { emoji: "😋", text: "Toca no prato que eu disser." }]}
+    tutorial={[
+      { emoji: "🥘", text: "A comida de Moçambique é deliciosa!" },
+      { emoji: "😋", text: "Toca no prato que eu disser." },
+    ]}
   />
 );
 
@@ -119,9 +150,15 @@ const ANIMAIS_MZ = [
 ];
 
 export const GameAnimaisMZ = () => (
-  <TapGame gameId="mz-animais" title="Animais de Moçambique" items={ANIMAIS_MZ}
+  <TapGame
+    gameId="mz-animais"
+    title="Animais de Moçambique"
+    items={ANIMAIS_MZ}
     prompt={(t) => `Encontra ${t.label}!`}
-    tutorial={[{ emoji: "🦒", text: "Temos animais incríveis nos nossos parques." }, { emoji: "👀", text: "Consegues encontrar todos?" }]}
+    tutorial={[
+      { emoji: "🦒", text: "Temos animais incríveis nos nossos parques." },
+      { emoji: "👀", text: "Consegues encontrar todos?" },
+    ]}
   />
 );
 
@@ -134,9 +171,15 @@ const CULTURA_MZ = [
 ];
 
 export const GameCulturaMZ = () => (
-  <TapGame gameId="mz-cultura" title="Cultura e Ritmos" items={CULTURA_MZ}
+  <TapGame
+    gameId="mz-cultura"
+    title="Cultura e Ritmos"
+    items={CULTURA_MZ}
     prompt={(t) => `Onde está ${t.label}?`}
-    tutorial={[{ emoji: "🎵", text: "A nossa cultura é rica em música e dança." }, { emoji: "🕺", text: "Toca no ritmo certo!" }]}
+    tutorial={[
+      { emoji: "🎵", text: "A nossa cultura é rica em música e dança." },
+      { emoji: "🕺", text: "Toca no ritmo certo!" },
+    ]}
   />
 );
 
@@ -150,9 +193,15 @@ const BANDEIRA_MZ = [
 ];
 
 export const GameBandeiraMZ = () => (
-  <TapGame gameId="mz-bandeira" title="Cores da Nossa Bandeira" items={BANDEIRA_MZ}
-    prompt={(t) => `Toca na cor que representa ${t.label.split('(')[1].replace(')', '')}!`}
-    tutorial={[{ emoji: "🇲🇿", text: "A nossa bandeira tem cores com significados especiais." }, { emoji: "💡", text: "Toca na cor certa." }]}
+  <TapGame
+    gameId="mz-bandeira"
+    title="Cores da Nossa Bandeira"
+    items={BANDEIRA_MZ}
+    prompt={(t) => `Toca na cor que representa ${t.label.split("(")[1].replace(")", "")}!`}
+    tutorial={[
+      { emoji: "🇲🇿", text: "A nossa bandeira tem cores com significados especiais." },
+      { emoji: "💡", text: "Toca na cor certa." },
+    ]}
   />
 );
 
@@ -166,9 +215,15 @@ const RIOS_MZ = [
 ];
 
 export const GameRiosMZ = () => (
-  <TapGame gameId="mz-rios" title="Rios de Moçambique" items={RIOS_MZ}
+  <TapGame
+    gameId="mz-rios"
+    title="Rios de Moçambique"
+    items={RIOS_MZ}
     prompt={(t) => `Onde está ${t.label}?`}
-    tutorial={[{ emoji: "🏞️", text: "Moçambique é banhado por rios importantes." }, { emoji: "👆", text: "Toca no rio que eu disser." }]}
+    tutorial={[
+      { emoji: "🏞️", text: "Moçambique é banhado por rios importantes." },
+      { emoji: "👆", text: "Toca no rio que eu disser." },
+    ]}
   />
 );
 
@@ -182,9 +237,15 @@ const CIDADES_MZ = [
 ];
 
 export const GameCidadesMZ = () => (
-  <TapGame gameId="mz-cidades" title="Cidades de Moçambique" items={CIDADES_MZ}
-    prompt={(t) => `Encontra a cidade de ${t.label.split('(')[0].trim()}!`}
-    tutorial={[{ emoji: "🏘️", text: "Conheces as cidades do nosso país?" }, { emoji: "📍", text: "Toca na cidade certa." }]}
+  <TapGame
+    gameId="mz-cidades"
+    title="Cidades de Moçambique"
+    items={CIDADES_MZ}
+    prompt={(t) => `Encontra a cidade de ${t.label.split("(")[0].trim()}!`}
+    tutorial={[
+      { emoji: "🏘️", text: "Conheces as cidades do nosso país?" },
+      { emoji: "📍", text: "Toca na cidade certa." },
+    ]}
   />
 );
 
@@ -198,8 +259,14 @@ const HEROIS_MZ = [
 ];
 
 export const GameHeroisMZ = () => (
-  <TapGame gameId="mz-herois" title="Heróis de Moçambique" items={HEROIS_MZ}
+  <TapGame
+    gameId="mz-herois"
+    title="Heróis de Moçambique"
+    items={HEROIS_MZ}
     prompt={(t) => `Quem é ${t.label}?`}
-    tutorial={[{ emoji: "🎖️", text: "Pessoas que fizeram história em Moçambique." }, { emoji: "👆", text: "Toca na figura certa." }]}
+    tutorial={[
+      { emoji: "🎖️", text: "Pessoas que fizeram história em Moçambique." },
+      { emoji: "👆", text: "Toca na figura certa." },
+    ]}
   />
 );

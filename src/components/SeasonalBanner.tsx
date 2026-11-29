@@ -4,7 +4,9 @@ import { motion } from "framer-motion";
 import { currentSeasonalEvent } from "@/lib/seasonal";
 import type { RegionCode } from "@/lib/region";
 
-interface Props { region?: RegionCode | null }
+interface Props {
+  region?: RegionCode | null;
+}
 
 export function SeasonalBanner({ region }: Props) {
   const ev = currentSeasonalEvent(region ?? undefined);

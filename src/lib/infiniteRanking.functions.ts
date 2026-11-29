@@ -2,6 +2,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 
 function ageGroupOf(age: number | null | undefined): string {
   const a = age ?? 0;
@@ -37,7 +39,8 @@ export const submitInfiniteScore = createServerFn({ method: "POST" })
     // Ritmo: >60 rondas/hora não é humano (uma ronda real demora ≥45s).
     // Bloqueia flood do ranking sem penalizar a criança mais dedicada.
     const since1h = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const { count } = await (supabase.from("infinite_scores" as never) as any)
+    const { count } = await supabase
+      .from("infinite_scores")
       .select("id", { count: "exact", head: true })
       .eq("user_id", userId)
       .gte("created_at", since1h);
@@ -46,7 +49,7 @@ export const submitInfiniteScore = createServerFn({ method: "POST" })
     }
 
     const ageGroup = ageGroupOf(data.age ?? null);
-    const { error } = await (supabase.from("infinite_scores" as never) as any).insert({
+    const { error } = await supabase.from("infinite_scores").insert({
       user_id: userId,
       track_id: data.trackId,
       level: data.level,
@@ -70,11 +73,11 @@ export interface RankingRow {
 }
 
 async function aggregateRanking(
-  supabase: any,
+  supabase: SupabaseClient<Database>,
   filter: { since: string; ageGroup?: string | null; region?: string | null },
 ): Promise<RankingRow[]> {
   let q = supabase
-    .from("infinite_scores" as never)
+    .from("infinite_scores")
     .select("user_id, score, age_group, region")
     .gte("created_at", filter.since)
     .limit(2000);
@@ -106,10 +109,7 @@ async function aggregateRanking(
     .slice(0, 50);
   if (sorted.length === 0) return [];
   const ids = sorted.map((r) => r.user_id);
-  const { data: profs } = await supabase
-    .from("profiles" as never)
-    .select("id, name, mascot")
-    .in("id", ids);
+  const { data: profs } = await supabase.from("profiles").select("id, name, mascot").in("id", ids);
   const profMap = new Map<string, { name: string; mascot: string | null }>();
   for (const p of (profs ?? []) as Array<{
     id: string;

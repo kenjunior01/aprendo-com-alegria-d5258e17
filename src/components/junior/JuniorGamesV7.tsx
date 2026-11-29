@@ -7,7 +7,12 @@ import { GameTutorial } from "./GameTutorial";
 import { shuffled as shuffle } from "@/lib/utils"; // Fisher–Yates justo
 
 function TapPick({
-  gameId, title, prompt, items, rounds = 4, tutorial,
+  gameId,
+  title,
+  prompt,
+  items,
+  rounds = 4,
+  tutorial,
 }: {
   gameId: string;
   title: string;
@@ -22,30 +27,51 @@ function TapPick({
   const target = items[round % items.length];
   const tiles = useMemo(
     () => shuffle([target, ...shuffle(items.filter((i) => i.id !== target.id)).slice(0, 2)]),
-    [round, target, items],
+    [target, items],
   );
-  useEffect(() => { if (started && !done) speak(prompt(target), { rate: 0.92 }); }, [round, started, done, prompt, target]);
+  useEffect(() => {
+    if (started && !done) speak(prompt(target), { rate: 0.92 });
+  }, [round, started, done, prompt, target]);
   const tap = (id: string) => {
     if (done) return;
     if (id === target.id) {
       playCorrect();
       speak("Boa!", { pitch: 1.2 });
-      if (round + 1 >= rounds) { setDone(true); playLevelUp(); recordJuniorPlay(gameId, `Terminou ${title}`); }
-      else setRound((r) => r + 1);
-    } else { playWrong(); speak(`Tenta outra vez. Procura ${target.label}.`, { rate: 0.9 }); }
+      if (round + 1 >= rounds) {
+        setDone(true);
+        playLevelUp();
+        recordJuniorPlay(gameId, `Terminou ${title}`);
+      } else setRound((r) => r + 1);
+    } else {
+      playWrong();
+      speak(`Tenta outra vez. Procura ${target.label}.`, { rate: 0.9 });
+    }
   };
   return (
     <div className="relative space-y-4">
-      <GameTutorial gameId={gameId} title={title} steps={tutorial} onStart={() => setStarted(true)} />
+      <GameTutorial
+        gameId={gameId}
+        title={title}
+        steps={tutorial}
+        onStart={() => setStarted(true)}
+      />
       <p className="text-center font-display text-xl">{prompt(target)}</p>
       <div className="grid grid-cols-3 gap-3">
         {tiles.map((t) => (
-          <motion.button key={t.id + round} whileTap={{ scale: 0.9 }} onClick={() => tap(t.id)}
+          <motion.button
+            key={t.id + round}
+            whileTap={{ scale: 0.9 }}
+            onClick={() => tap(t.id)}
             className={`touch-target-kid flex h-32 items-center justify-center rounded-3xl border-4 border-border text-6xl shadow-lg ${t.cls ?? "bg-card"}`}
-            aria-label={t.label}>{t.emoji}</motion.button>
+            aria-label={t.label}
+          >
+            {t.emoji}
+          </motion.button>
         ))}
       </div>
-      <div className="text-center text-sm text-muted-foreground">Ronda {Math.min(round + 1, rounds)}/{rounds}</div>
+      <div className="text-center text-sm text-muted-foreground">
+        Ronda {Math.min(round + 1, rounds)}/{rounds}
+      </div>
       {done && <p className="text-center font-display text-2xl text-success">🎉 Parabéns!</p>}
     </div>
   );
@@ -58,9 +84,16 @@ const INSTR = [
   { id: "trumpet", label: "a trompete", emoji: "🎺" },
 ];
 export const GameInstrumentos = () => (
-  <TapPick gameId="instrumentos" title="Toca no Instrumento" items={INSTR}
+  <TapPick
+    gameId="instrumentos"
+    title="Toca no Instrumento"
+    items={INSTR}
     prompt={(t) => `Toca em ${t.label}!`}
-    tutorial={[{ emoji: "🎶", text: "Vês instrumentos." }, { emoji: "👆", text: "Toca no que eu disser." }]} />
+    tutorial={[
+      { emoji: "🎶", text: "Vês instrumentos." },
+      { emoji: "👆", text: "Toca no que eu disser." },
+    ]}
+  />
 );
 
 const TEMPO = [
@@ -70,9 +103,16 @@ const TEMPO = [
   { id: "cloud", label: "a nuvem", emoji: "☁️", cls: "bg-card" },
 ];
 export const GameTempo = () => (
-  <TapPick gameId="tempo-meteo" title="Que tempo faz?" items={TEMPO}
+  <TapPick
+    gameId="tempo-meteo"
+    title="Que tempo faz?"
+    items={TEMPO}
     prompt={(t) => `Onde está ${t.label}?`}
-    tutorial={[{ emoji: "☀️", text: "Há sol, chuva, neve…" }, { emoji: "👆", text: "Toca no tempo certo." }]} />
+    tutorial={[
+      { emoji: "☀️", text: "Há sol, chuva, neve…" },
+      { emoji: "👆", text: "Toca no tempo certo." },
+    ]}
+  />
 );
 
 const PROF = [
@@ -82,9 +122,16 @@ const PROF = [
   { id: "teach", label: "a professora", emoji: "🧑‍🏫" },
 ];
 export const GameProfissoes = () => (
-  <TapPick gameId="profissoes" title="Profissões" items={PROF}
+  <TapPick
+    gameId="profissoes"
+    title="Profissões"
+    items={PROF}
     prompt={(t) => `Quem é ${t.label}?`}
-    tutorial={[{ emoji: "👷", text: "Vês profissões." }, { emoji: "👆", text: "Toca na pessoa certa." }]} />
+    tutorial={[
+      { emoji: "👷", text: "Vês profissões." },
+      { emoji: "👆", text: "Toca na pessoa certa." },
+    ]}
+  />
 );
 
 const PARTE_DIA = [
@@ -93,9 +140,16 @@ const PARTE_DIA = [
   { id: "night", label: "a noite", emoji: "🌙", cls: "bg-indigo-100" },
 ];
 export const GameParteDia = () => (
-  <TapPick gameId="parte-dia" title="Parte do Dia" items={PARTE_DIA}
+  <TapPick
+    gameId="parte-dia"
+    title="Parte do Dia"
+    items={PARTE_DIA}
     prompt={(t) => `Toca em ${t.label}!`}
-    tutorial={[{ emoji: "🌅", text: "Há manhã, dia e noite." }, { emoji: "👆", text: "Toca na parte certa." }]} />
+    tutorial={[
+      { emoji: "🌅", text: "Há manhã, dia e noite." },
+      { emoji: "👆", text: "Toca na parte certa." },
+    ]}
+  />
 );
 
 const CONTRA = [
@@ -103,9 +157,17 @@ const CONTRA = [
   { id: "cold", label: "o frio", emoji: "🧊", cls: "bg-blue-100" },
 ];
 export const GameContrarios = () => (
-  <TapPick gameId="contrarios" title="Quente ou Frio" items={CONTRA} rounds={4}
+  <TapPick
+    gameId="contrarios"
+    title="Quente ou Frio"
+    items={CONTRA}
+    rounds={4}
     prompt={(t) => `Toca ${t.label}!`}
-    tutorial={[{ emoji: "🔥", text: "Há quente e frio." }, { emoji: "👆", text: "Toca no certo." }]} />
+    tutorial={[
+      { emoji: "🔥", text: "Há quente e frio." },
+      { emoji: "👆", text: "Toca no certo." },
+    ]}
+  />
 );
 
 const NUMS46 = [
@@ -114,9 +176,16 @@ const NUMS46 = [
   { id: "6", label: "o número 6", emoji: "6️⃣", cls: "bg-accent/30" },
 ];
 export const GameNum46 = () => (
-  <TapPick gameId="num-tap-4-6" title="Números 4, 5, 6" items={NUMS46}
+  <TapPick
+    gameId="num-tap-4-6"
+    title="Números 4, 5, 6"
+    items={NUMS46}
     prompt={(t) => `Toca em ${t.label}!`}
-    tutorial={[{ emoji: "🔢", text: "Vês três números." }, { emoji: "👆", text: "Toca no certo." }]} />
+    tutorial={[
+      { emoji: "🔢", text: "Vês três números." },
+      { emoji: "👆", text: "Toca no certo." },
+    ]}
+  />
 );
 
 const FORMAS = [
@@ -126,9 +195,16 @@ const FORMAS = [
   { id: "star", label: "a estrela", emoji: "⭐" },
 ];
 export const GameFormaSimples = () => (
-  <TapPick gameId="forma-simples" title="Toca na Forma" items={FORMAS}
+  <TapPick
+    gameId="forma-simples"
+    title="Toca na Forma"
+    items={FORMAS}
     prompt={(t) => `Toca em ${t.label}!`}
-    tutorial={[{ emoji: "🔺", text: "Vês formas." }, { emoji: "👆", text: "Toca na forma certa." }]} />
+    tutorial={[
+      { emoji: "🔺", text: "Vês formas." },
+      { emoji: "👆", text: "Toca na forma certa." },
+    ]}
+  />
 );
 
 const FAMILIA = [
@@ -138,9 +214,16 @@ const FAMILIA = [
   { id: "avo", label: "o avô", emoji: "👴" },
 ];
 export const GameFamilia = () => (
-  <TapPick gameId="familia" title="A Minha Família" items={FAMILIA}
+  <TapPick
+    gameId="familia"
+    title="A Minha Família"
+    items={FAMILIA}
     prompt={(t) => `Toca em ${t.label}!`}
-    tutorial={[{ emoji: "👪", text: "Vês a família." }, { emoji: "👆", text: "Toca em quem eu disser." }]} />
+    tutorial={[
+      { emoji: "👪", text: "Vês a família." },
+      { emoji: "👆", text: "Toca em quem eu disser." },
+    ]}
+  />
 );
 
 const VEICULOS = [
@@ -150,9 +233,16 @@ const VEICULOS = [
   { id: "plane", label: "o avião", emoji: "✈️" },
 ];
 export const GameVeiculos = () => (
-  <TapPick gameId="veiculos-tap" title="Veículos" items={VEICULOS}
+  <TapPick
+    gameId="veiculos-tap"
+    title="Veículos"
+    items={VEICULOS}
     prompt={(t) => `Onde está ${t.label}?`}
-    tutorial={[{ emoji: "🚗", text: "Vês meios de transporte." }, { emoji: "👆", text: "Toca no certo." }]} />
+    tutorial={[
+      { emoji: "🚗", text: "Vês meios de transporte." },
+      { emoji: "👆", text: "Toca no certo." },
+    ]}
+  />
 );
 
 const SONS_NATU = [
@@ -161,7 +251,15 @@ const SONS_NATU = [
   { id: "wave", label: "a onda", emoji: "🌊" },
 ];
 export const GameSonsNatu = () => (
-  <TapPick gameId="sons-natu" title="Sons da Natureza" items={SONS_NATU} rounds={3}
+  <TapPick
+    gameId="sons-natu"
+    title="Sons da Natureza"
+    items={SONS_NATU}
+    rounds={3}
     prompt={(t) => `Toca em ${t.label}!`}
-    tutorial={[{ emoji: "🌳", text: "Sons da natureza." }, { emoji: "👆", text: "Toca no certo." }]} />
+    tutorial={[
+      { emoji: "🌳", text: "Sons da natureza." },
+      { emoji: "👆", text: "Toca no certo." },
+    ]}
+  />
 );

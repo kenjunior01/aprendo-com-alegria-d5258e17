@@ -29,7 +29,13 @@ const TAP_PHRASES = [
 ];
 
 // Pitch shift via playbackRate on a recorded blob (leve, sem libs externas)
-export function MascotVoiceTutor({ mascotId, equippedItemId, className, profile, growthScale = 1 }: Props) {
+export function MascotVoiceTutor({
+  mascotId,
+  equippedItemId,
+  className,
+  profile,
+  growthScale = 1,
+}: Props) {
   const m = getMascot(mascotId);
   const [recording, setRecording] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -78,7 +84,9 @@ export function MascotVoiceTutor({ mascotId, equippedItemId, className, profile,
         u.rate = 1.0;
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(u);
-      } catch { /* noop */ }
+      } catch {
+        /* noop */
+      }
     }
   };
 
@@ -92,7 +100,9 @@ export function MascotVoiceTutor({ mascotId, equippedItemId, className, profile,
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
 
-      const AC = window.AudioContext || (window as any).webkitAudioContext;
+      const AC =
+        window.AudioContext ||
+        (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       const ac: AudioContext = new AC();
       acRef.current = ac;
       const source = ac.createMediaStreamSource(stream);
@@ -118,15 +128,21 @@ export function MascotVoiceTutor({ mascotId, equippedItemId, className, profile,
 
       const rec = new MediaRecorder(stream);
       chunksRef.current = [];
-      rec.ondataavailable = (e) => { if (e.data.size) chunksRef.current.push(e.data); };
+      rec.ondataavailable = (e) => {
+        if (e.data.size) chunksRef.current.push(e.data);
+      };
       rec.onstop = () => {
         const blob = new Blob(chunksRef.current, { type: "audio/webm" });
         const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
         audio.playbackRate = 1.55; // efeito "Talking Tom" — agudo + rápido
         audio.preservesPitch = false;
-        (audio as any).mozPreservesPitch = false;
-        (audio as any).webkitPreservesPitch = false;
+        const compatAudio = audio as HTMLAudioElement & {
+          mozPreservesPitch?: boolean;
+          webkitPreservesPitch?: boolean;
+        };
+        compatAudio.mozPreservesPitch = false;
+        compatAudio.webkitPreservesPitch = false;
         audioElRef.current = audio;
         setPlaying(true);
         showBubble("A repetir o que disseste! 🎤", 1800);
@@ -141,12 +157,20 @@ export function MascotVoiceTutor({ mascotId, equippedItemId, className, profile,
       setRecording(true);
       haptic("tap");
     } catch (e) {
-      setError(e instanceof Error && e.name === "NotAllowedError" ? "Permite o microfone para a mascote falar." : "Não consegui aceder ao microfone.");
+      setError(
+        e instanceof Error && e.name === "NotAllowedError"
+          ? "Permite o microfone para a mascote falar."
+          : "Não consegui aceder ao microfone.",
+      );
     }
   };
 
   const stopRecording = () => {
-    try { mediaRecRef.current?.stop(); } catch { /* noop */ }
+    try {
+      mediaRecRef.current?.stop();
+    } catch {
+      /* noop */
+    }
     setRecording(false);
     stopAll();
     haptic("success");
@@ -157,18 +181,26 @@ export function MascotVoiceTutor({ mascotId, equippedItemId, className, profile,
 
   // Idle motion driven by mood (when not recording/playing)
   const idleScale = energy
-    ? energy.mood === "super" || energy.mood === "bouncing" ? 1.05
-    : energy.mood === "happy" ? 1.02
-    : energy.mood === "calm" ? 1.0
-    : 0.97 // sleepy/exhausted: encolhe um bocado
+    ? energy.mood === "super" || energy.mood === "bouncing"
+      ? 1.05
+      : energy.mood === "happy"
+        ? 1.02
+        : energy.mood === "calm"
+          ? 1.0
+          : 0.97 // sleepy/exhausted: encolhe um bocado
     : 1;
-  const idleAnim = energy && (energy.mood === "super" || energy.mood === "bouncing")
-    ? { y: [0, -6, 0] }
-    : energy && (energy.mood === "sleepy" || energy.mood === "exhausted")
-    ? { rotate: [0, -2, 0, 2, 0] }
-    : { y: [0, -2, 0] };
+  const idleAnim =
+    energy && (energy.mood === "super" || energy.mood === "bouncing")
+      ? { y: [0, -6, 0] }
+      : energy && (energy.mood === "sleepy" || energy.mood === "exhausted")
+        ? { rotate: [0, -2, 0, 2, 0] }
+        : { y: [0, -2, 0] };
 
-  const scale = playing ? 1.08 + Math.sin(Date.now() / 90) * 0.04 : (recording ? 1 + level * 0.18 : idleScale);
+  const scale = playing
+    ? 1.08 + Math.sin(Date.now() / 90) * 0.04
+    : recording
+      ? 1 + level * 0.18
+      : idleScale;
 
   return (
     <div className={cn("relative flex flex-col items-center gap-3", className)}>
@@ -177,9 +209,15 @@ export function MascotVoiceTutor({ mascotId, equippedItemId, className, profile,
           type="button"
           onClick={onMascotTap}
           animate={recording || playing ? { scale } : { scale, ...idleAnim }}
-          transition={recording || playing
-            ? { type: "spring", stiffness: 220, damping: 12 }
-            : { duration: energy?.mood === "sleepy" || energy?.mood === "exhausted" ? 3.2 : 2.4, repeat: Infinity, ease: "easeInOut" }}
+          transition={
+            recording || playing
+              ? { type: "spring", stiffness: 220, damping: 12 }
+              : {
+                  duration: energy?.mood === "sleepy" || energy?.mood === "exhausted" ? 3.2 : 2.4,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }
+          }
           whileTap={{ scale: 0.92 }}
           className="rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
           aria-label={`Tocar na mascote ${m.name}`}
@@ -189,7 +227,7 @@ export function MascotVoiceTutor({ mascotId, equippedItemId, className, profile,
             size="lg"
             equippedItemId={equippedItemId}
             growthScale={growthScale}
-            mood={recording ? "listening" : (playing ? "happy" : "neutral")}
+            mood={recording ? "listening" : playing ? "happy" : "neutral"}
           />
         </motion.button>
 
@@ -226,7 +264,9 @@ export function MascotVoiceTutor({ mascotId, equippedItemId, className, profile,
               <Zap className="h-3.5 w-3.5 text-xp" />
               Energia da Mascote
             </span>
-            <span aria-label={energy.label}>{energy.emoji} {energy.value}%</span>
+            <span aria-label={energy.label}>
+              {energy.emoji} {energy.value}%
+            </span>
           </div>
           <div className="h-2.5 overflow-hidden rounded-full bg-muted">
             <motion.div
@@ -235,10 +275,13 @@ export function MascotVoiceTutor({ mascotId, equippedItemId, className, profile,
               transition={{ type: "spring", stiffness: 120, damping: 18 }}
               className={cn(
                 "h-full rounded-full",
-                energy.value >= 70 ? "bg-success"
-                : energy.value >= 40 ? "bg-primary"
-                : energy.value >= 20 ? "bg-amber-400"
-                : "bg-destructive",
+                energy.value >= 70
+                  ? "bg-success"
+                  : energy.value >= 40
+                    ? "bg-primary"
+                    : energy.value >= 20
+                      ? "bg-amber-400"
+                      : "bg-destructive",
               )}
             />
           </div>
@@ -252,11 +295,21 @@ export function MascotVoiceTutor({ mascotId, equippedItemId, className, profile,
           onClick={toggle}
           className={cn(
             "inline-flex h-12 items-center gap-2 rounded-full border-2 border-border px-5 font-display text-sm shadow-sm transition-transform active:scale-95",
-            recording ? "bg-destructive text-destructive-foreground" : "bg-primary text-primary-foreground",
+            recording
+              ? "bg-destructive text-destructive-foreground"
+              : "bg-primary text-primary-foreground",
           )}
           aria-pressed={recording}
         >
-          {recording ? <><Square className="h-4 w-4" /> Parar</> : <><Mic className="h-4 w-4" /> Fala com o {m.name}</>}
+          {recording ? (
+            <>
+              <Square className="h-4 w-4" /> Parar
+            </>
+          ) : (
+            <>
+              <Mic className="h-4 w-4" /> Fala com o {m.name}
+            </>
+          )}
         </button>
         {playing && (
           <span className="inline-flex items-center gap-1 rounded-full bg-accent/40 px-3 py-1 text-xs">

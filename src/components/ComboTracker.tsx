@@ -139,9 +139,7 @@ export function ComboPopup({ combo, show, onDone }: ComboPopupProps) {
             >
               ⚡
             </motion.div>
-            <p className="mt-2 font-display text-3xl font-bold text-gradient-streak">
-              {label}
-            </p>
+            <p className="mt-2 font-display text-3xl font-bold text-gradient-streak">{label}</p>
             <p className="font-display text-xl font-bold text-streak">x{combo}</p>
           </div>
         </motion.div>

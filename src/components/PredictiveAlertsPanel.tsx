@@ -63,7 +63,10 @@ export function PredictiveAlertsPanel({ childId, childName }: Props) {
   }, [childId]);
 
   const weakest = useMemo(() => stats?.[0] ?? null, [stats]);
-  const strongest = useMemo(() => (stats && stats.length > 0 ? stats[stats.length - 1] : null), [stats]);
+  const strongest = useMemo(
+    () => (stats && stats.length > 0 ? stats[stats.length - 1] : null),
+    [stats],
+  );
 
   if (loading) {
     return (
@@ -81,7 +84,8 @@ export function PredictiveAlertsPanel({ childId, childName }: Props) {
           <h3 className="font-display text-base">Sinais de alerta</h3>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          Ainda não há dados suficientes para {childName}. Volta aqui assim que houver algumas missões feitas.
+          Ainda não há dados suficientes para {childName}. Volta aqui assim que houver algumas
+          missões feitas.
         </p>
       </section>
     );
@@ -93,7 +97,9 @@ export function PredictiveAlertsPanel({ childId, childName }: Props) {
   return (
     <section className="card-chunky rounded-3xl border-2 border-border bg-gradient-to-br from-card to-accent/15 p-4 sm:p-5">
       <div className="mb-3 flex items-center gap-2">
-        <div className={`grid h-9 w-9 place-items-center rounded-2xl ${isAtRisk ? "bg-destructive/15 text-destructive" : "bg-primary/15 text-primary"}`}>
+        <div
+          className={`grid h-9 w-9 place-items-center rounded-2xl ${isAtRisk ? "bg-destructive/15 text-destructive" : "bg-primary/15 text-primary"}`}
+        >
           {isAtRisk ? <AlertTriangle className="h-5 w-5" /> : <Lightbulb className="h-5 w-5" />}
         </div>
         <div>
@@ -103,14 +109,24 @@ export function PredictiveAlertsPanel({ childId, childName }: Props) {
       </div>
 
       {weakest && (
-        <div className={`rounded-2xl border p-3 ${isAtRisk ? "border-destructive/40 bg-destructive/10" : "border-border bg-muted/30"}`}>
+        <div
+          className={`rounded-2xl border p-3 ${isAtRisk ? "border-destructive/40 bg-destructive/10" : "border-border bg-muted/30"}`}
+        >
           <div className="flex items-start gap-2">
-            <TrendingDown className={`mt-0.5 h-4 w-4 shrink-0 ${isAtRisk ? "text-destructive" : "text-muted-foreground"}`} />
+            <TrendingDown
+              className={`mt-0.5 h-4 w-4 shrink-0 ${isAtRisk ? "text-destructive" : "text-muted-foreground"}`}
+            />
             <div className="min-w-0">
-              <p className="text-xs font-display uppercase tracking-wide text-muted-foreground">A precisar de reforço</p>
+              <p className="text-xs font-display uppercase tracking-wide text-muted-foreground">
+                A precisar de reforço
+              </p>
               <p className="font-display text-base">
                 {SUBJECT_LABEL[weakest.subject_id] ?? weakest.subject_id}
-                <span className={`ml-2 text-sm font-bold ${isAtRisk ? "text-destructive" : "text-foreground/80"}`}>{weakPct}%</span>
+                <span
+                  className={`ml-2 text-sm font-bold ${isAtRisk ? "text-destructive" : "text-foreground/80"}`}
+                >
+                  {weakPct}%
+                </span>
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {isAtRisk
@@ -127,10 +143,14 @@ export function PredictiveAlertsPanel({ childId, childName }: Props) {
           <div className="flex items-start gap-2">
             <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-success" />
             <div className="min-w-0">
-              <p className="text-xs font-display uppercase tracking-wide text-muted-foreground">Ponto forte</p>
+              <p className="text-xs font-display uppercase tracking-wide text-muted-foreground">
+                Ponto forte
+              </p>
               <p className="font-display text-base">
                 {SUBJECT_LABEL[strongest.subject_id] ?? strongest.subject_id}
-                <span className="ml-2 text-sm font-bold text-success">{Math.round(strongest.accuracy * 100)}%</span>
+                <span className="ml-2 text-sm font-bold text-success">
+                  {Math.round(strongest.accuracy * 100)}%
+                </span>
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Continua a aproveitar este interesse — celebra com {childName}!

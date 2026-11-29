@@ -205,11 +205,7 @@ function genArith(rng: () => number, level: number): GenQuestion {
   const small = Math.min(a, b);
   const ans = op === "+" ? a + b : big - small;
   const lhs = op === "+" ? `${a} ${op} ${b}` : `${big} ${op} ${small}`;
-  const ds = [
-    ans + 1,
-    Math.max(0, ans - 1),
-    ans + intBetween(rng, 2, 10),
-  ].map(String);
+  const ds = [ans + 1, Math.max(0, ans - 1), ans + intBetween(rng, 2, 10)].map(String);
   const { options, answerIndex } = shuffleOptions(rng, String(ans), ds);
   return { prompt: `${lhs} = ?`, options, answerIndex };
 }

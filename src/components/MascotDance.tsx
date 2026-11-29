@@ -219,7 +219,7 @@ import { useRef } from "react";
  * random dance, optionally specifying a style. The hook returns a `trigger`
  * counter that changes each time you call `startDance()`.
  */
-export function useDanceTrigger() {
+function useDanceTrigger() {
   const counter = useRef(0);
   const [trigger, setTrigger] = useState(0);
   const [activeStyle, setActiveStyle] = useState<DanceStyle | undefined>(undefined);

@@ -4,7 +4,10 @@ import fs from "node:fs";
 // Inglês básico — várias lições
 const englishLessons = [
   {
-    id: "en-saudacoes", title: "Saudações", emoji: "👋", grade: 1,
+    id: "en-saudacoes",
+    title: "Saudações",
+    emoji: "👋",
+    grade: 1,
     questions: [
       ["Como dizes 'Olá'?", "Hello", ["Bye", "Sorry", "Please"]],
       ["Como dizes 'Adeus'?", "Goodbye", ["Hello", "Thanks", "Yes"]],
@@ -17,7 +20,10 @@ const englishLessons = [
     ],
   },
   {
-    id: "en-cores", title: "Cores", emoji: "🎨", grade: 1,
+    id: "en-cores",
+    title: "Cores",
+    emoji: "🎨",
+    grade: 1,
     questions: [
       ["'Red' é…", "Vermelho", ["Azul", "Verde", "Amarelo"]],
       ["'Blue' é…", "Azul", ["Verde", "Vermelho", "Roxo"]],
@@ -30,7 +36,10 @@ const englishLessons = [
     ],
   },
   {
-    id: "en-numeros", title: "Números 1–10", emoji: "🔢", grade: 1,
+    id: "en-numeros",
+    title: "Números 1–10",
+    emoji: "🔢",
+    grade: 1,
     questions: [
       ["'One' é…", "1", ["2", "3", "10"]],
       ["'Two' é…", "2", ["3", "4", "12"]],
@@ -45,7 +54,10 @@ const englishLessons = [
     ],
   },
   {
-    id: "en-familia", title: "Família", emoji: "👨‍👩‍👧", grade: 2,
+    id: "en-familia",
+    title: "Família",
+    emoji: "👨‍👩‍👧",
+    grade: 2,
     questions: [
       ["'Mother' é…", "Mãe", ["Pai", "Avó", "Tia"]],
       ["'Father' é…", "Pai", ["Mãe", "Avô", "Tio"]],
@@ -58,7 +70,10 @@ const englishLessons = [
     ],
   },
   {
-    id: "en-animais", title: "Animais", emoji: "🐾", grade: 2,
+    id: "en-animais",
+    title: "Animais",
+    emoji: "🐾",
+    grade: 2,
     questions: [
       ["'Cat' é…", "Gato", ["Cão", "Pássaro", "Peixe"]],
       ["'Dog' é…", "Cão", ["Gato", "Cavalo", "Vaca"]],
@@ -71,7 +86,10 @@ const englishLessons = [
     ],
   },
   {
-    id: "en-corpo", title: "Corpo", emoji: "🧍", grade: 3,
+    id: "en-corpo",
+    title: "Corpo",
+    emoji: "🧍",
+    grade: 3,
     questions: [
       ["'Head' é…", "Cabeça", ["Mão", "Pé", "Olho"]],
       ["'Hand' é…", "Mão", ["Pé", "Braço", "Perna"]],
@@ -84,7 +102,10 @@ const englishLessons = [
     ],
   },
   {
-    id: "en-comida", title: "Comida", emoji: "🍎", grade: 3,
+    id: "en-comida",
+    title: "Comida",
+    emoji: "🍎",
+    grade: 3,
     questions: [
       ["'Apple' é…", "Maçã", ["Pera", "Banana", "Uva"]],
       ["'Bread' é…", "Pão", ["Bolo", "Massa", "Arroz"]],
@@ -97,7 +118,10 @@ const englishLessons = [
     ],
   },
   {
-    id: "en-verbos", title: "Verbos comuns", emoji: "🏃", grade: 4,
+    id: "en-verbos",
+    title: "Verbos comuns",
+    emoji: "🏃",
+    grade: 4,
     questions: [
       ["'I am' significa…", "Eu sou/estou", ["Tu és", "Ele é", "Nós somos"]],
       ["'You are' significa…", "Tu és/Vocês são", ["Eu sou", "Ele é", "Eles são"]],
@@ -115,23 +139,49 @@ const englishLessons = [
 
 const scienceLessons = [
   {
-    id: "ci-estados", title: "Estados da matéria", emoji: "💧", grade: 3,
+    id: "ci-estados",
+    title: "Estados da matéria",
+    emoji: "💧",
+    grade: 3,
     questions: [
       ["A água em estado sólido chama-se…", "Gelo", ["Vapor", "Líquido", "Espuma"]],
       ["A água em estado gasoso chama-se…", "Vapor", ["Gelo", "Líquido", "Sumo"]],
-      ["A passagem de líquido a gás chama-se…", "Evaporação", ["Solidificação", "Condensação", "Fusão"]],
-      ["A passagem de líquido a sólido chama-se…", "Solidificação", ["Fusão", "Evaporação", "Sublimação"]],
-      ["A passagem de sólido a líquido chama-se…", "Fusão", ["Evaporação", "Condensação", "Solidificação"]],
-      ["A passagem de gás a líquido chama-se…", "Condensação", ["Evaporação", "Fusão", "Sublimação"]],
+      [
+        "A passagem de líquido a gás chama-se…",
+        "Evaporação",
+        ["Solidificação", "Condensação", "Fusão"],
+      ],
+      [
+        "A passagem de líquido a sólido chama-se…",
+        "Solidificação",
+        ["Fusão", "Evaporação", "Sublimação"],
+      ],
+      [
+        "A passagem de sólido a líquido chama-se…",
+        "Fusão",
+        ["Evaporação", "Condensação", "Solidificação"],
+      ],
+      [
+        "A passagem de gás a líquido chama-se…",
+        "Condensação",
+        ["Evaporação", "Fusão", "Sublimação"],
+      ],
       ["A água ferve a quantos graus?", "100", ["80", "120", "0"]],
       ["A água congela a quantos graus?", "0", ["10", "-10", "5"]],
     ],
   },
   {
-    id: "ci-energia", title: "Energia e forças", emoji: "⚡", grade: 4,
+    id: "ci-energia",
+    title: "Energia e forças",
+    emoji: "⚡",
+    grade: 4,
     questions: [
       ["A força que nos prende ao chão é…", "Gravidade", ["Magnetismo", "Atrito", "Pressão"]],
-      ["O atrito impede que…", "Os corpos deslizem livremente", ["A luz passe", "O som ouça", "A água caia"]],
+      [
+        "O atrito impede que…",
+        "Os corpos deslizem livremente",
+        ["A luz passe", "O som ouça", "A água caia"],
+      ],
       ["O sol é uma fonte de…", "Energia", ["Comida", "Água", "Som"]],
       ["A eletricidade chega a casa pelos…", "Fios", ["Tubos", "Canos", "Vidros"]],
       ["Os ímans atraem objetos de…", "Ferro", ["Madeira", "Vidro", "Plástico"]],
@@ -141,20 +191,30 @@ const scienceLessons = [
     ],
   },
   {
-    id: "ci-plantas", title: "Plantas", emoji: "🌱", grade: 2,
+    id: "ci-plantas",
+    title: "Plantas",
+    emoji: "🌱",
+    grade: 2,
     questions: [
       ["Para crescer as plantas precisam de…", "Sol e água", ["Som e ar", "Pilhas", "Televisão"]],
       ["A parte que segura a planta na terra é…", "Raiz", ["Caule", "Folha", "Flor"]],
       ["A parte que liga raízes a folhas é…", "Caule", ["Flor", "Fruto", "Semente"]],
       ["A reprodução começa na…", "Flor", ["Folha", "Raiz", "Caule"]],
-      ["O processo pelo qual as plantas fazem alimento é…", "Fotossíntese", ["Digestão", "Respiração", "Combustão"]],
+      [
+        "O processo pelo qual as plantas fazem alimento é…",
+        "Fotossíntese",
+        ["Digestão", "Respiração", "Combustão"],
+      ],
       ["Que gás absorvem as plantas?", "Dióxido de carbono", ["Hidrogénio", "Hélio", "Néon"]],
       ["Que gás libertam as plantas?", "Oxigénio", ["Dióxido de carbono", "Azoto", "Hidrogénio"]],
       ["A semente cresce até se tornar uma…", "Planta", ["Pedra", "Bicho", "Nuvem"]],
     ],
   },
   {
-    id: "ci-animais", title: "Classes de animais", emoji: "🦁", grade: 3,
+    id: "ci-animais",
+    title: "Classes de animais",
+    emoji: "🦁",
+    grade: 3,
     questions: [
       ["O cão é um…", "Mamífero", ["Réptil", "Anfíbio", "Ave"]],
       ["A águia é uma…", "Ave", ["Mamífero", "Réptil", "Peixe"]],
@@ -167,15 +227,26 @@ const scienceLessons = [
     ],
   },
   {
-    id: "ci-tempo", title: "Tempo atmosférico", emoji: "⛅", grade: 2,
+    id: "ci-tempo",
+    title: "Tempo atmosférico",
+    emoji: "⛅",
+    grade: 2,
     questions: [
       ["Quando chove muito chama-se…", "Chuva", ["Neve", "Granizo", "Nevoeiro"]],
       ["Pequenos cristais de gelo que caem são…", "Neve", ["Chuva", "Granizo", "Geada"]],
       ["Pedaços maiores de gelo são…", "Granizo", ["Neve", "Chuva", "Nevoeiro"]],
-      ["Quando o ar está cheio de gotinhas e quase não se vê é…", "Nevoeiro", ["Vento", "Sol", "Tempestade"]],
+      [
+        "Quando o ar está cheio de gotinhas e quase não se vê é…",
+        "Nevoeiro",
+        ["Vento", "Sol", "Tempestade"],
+      ],
       ["O vento é movimento de…", "Ar", ["Água", "Terra", "Som"]],
       ["O arco-íris aparece após…", "Chuva e sol", ["Neve", "Granizo", "Trovoada"]],
-      ["O instrumento que mede temperatura é…", "Termómetro", ["Barómetro", "Anemómetro", "Pluviómetro"]],
+      [
+        "O instrumento que mede temperatura é…",
+        "Termómetro",
+        ["Barómetro", "Anemómetro", "Pluviómetro"],
+      ],
       ["O instrumento que mede a chuva é…", "Pluviómetro", ["Termómetro", "Bússola", "Régua"]],
     ],
   },
@@ -183,7 +254,10 @@ const scienceLessons = [
 
 const cidadaniaLessons = [
   {
-    id: "cid-respeito", title: "Respeito e amizade", emoji: "🤝", grade: 1,
+    id: "cid-respeito",
+    title: "Respeito e amizade",
+    emoji: "🤝",
+    grade: 1,
     questions: [
       ["Quando alguém fala devemos…", "Ouvir", ["Interromper", "Ignorar", "Sair"]],
       ["Pedimos as coisas dizendo…", "Por favor", ["Já!", "Quero!", "Toma"]],
@@ -195,23 +269,45 @@ const cidadaniaLessons = [
     ],
   },
   {
-    id: "cid-ambiente", title: "Cuidar do ambiente", emoji: "🌍", grade: 2,
+    id: "cid-ambiente",
+    title: "Cuidar do ambiente",
+    emoji: "🌍",
+    grade: 2,
     questions: [
       ["O ecoponto AMARELO é para…", "Plástico e metal", ["Papel", "Vidro", "Pilhas"]],
       ["O ecoponto AZUL é para…", "Papel e cartão", ["Vidro", "Plástico", "Restos"]],
       ["O ecoponto VERDE é para…", "Vidro", ["Papel", "Plástico", "Pilhas"]],
       ["Pilhas usadas vão para…", "Pilhão", ["Lixo comum", "Vidrão", "Papelão"]],
-      ["Para poupar água devemos…", "Fechar a torneira ao escovar dentes", ["Lavar pratos com torneira aberta", "Demorar mais no banho", "Regar de dia"]],
-      ["Para poupar luz devemos…", "Apagar luzes que não usamos", ["Deixar tudo aceso", "Abrir o frigorífico", "Ligar tudo"]],
+      [
+        "Para poupar água devemos…",
+        "Fechar a torneira ao escovar dentes",
+        ["Lavar pratos com torneira aberta", "Demorar mais no banho", "Regar de dia"],
+      ],
+      [
+        "Para poupar luz devemos…",
+        "Apagar luzes que não usamos",
+        ["Deixar tudo aceso", "Abrir o frigorífico", "Ligar tudo"],
+      ],
       ["Reciclar significa…", "Reaproveitar materiais", ["Deitar fora", "Esquecer", "Esconder"]],
     ],
   },
   {
-    id: "cid-seguranca", title: "Segurança", emoji: "🚦", grade: 2,
+    id: "cid-seguranca",
+    title: "Segurança",
+    emoji: "🚦",
+    grade: 2,
     questions: [
-      ["O semáforo verde para peões significa…", "Atravessar com cuidado", ["Parar", "Correr", "Fugir"]],
+      [
+        "O semáforo verde para peões significa…",
+        "Atravessar com cuidado",
+        ["Parar", "Correr", "Fugir"],
+      ],
       ["O semáforo vermelho significa…", "Parar", ["Andar", "Correr", "Saltar"]],
-      ["Antes de atravessar a estrada devemos…", "Olhar para os dois lados", ["Correr", "Olhar para o céu", "Fechar os olhos"]],
+      [
+        "Antes de atravessar a estrada devemos…",
+        "Olhar para os dois lados",
+        ["Correr", "Olhar para o céu", "Fechar os olhos"],
+      ],
       ["Em caso de emergência ligamos…", "112", ["115", "100", "999"]],
       ["No carro usamos…", "Cinto de segurança", ["Capacete", "Chapéu", "Pulseira"]],
       ["De bicicleta usamos…", "Capacete", ["Cachecol", "Casaco", "Mochila"]],
@@ -221,14 +317,38 @@ const cidadaniaLessons = [
 ];
 
 const subjectsExtra = [
-  { id: "ingles", name: "Inglês", tagline: "Hello, world!", emoji: "🇬🇧", colorVar: "--pt-portuguese", lessons: englishLessons },
-  { id: "ciencias", name: "Ciências", tagline: "Descobre como tudo funciona", emoji: "🔬", colorVar: "--pt-math", lessons: scienceLessons },
-  { id: "cidadania", name: "Cidadania", tagline: "Vamos viver bem juntos", emoji: "🌟", colorVar: "--pt-world", lessons: cidadaniaLessons },
+  {
+    id: "ingles",
+    name: "Inglês",
+    tagline: "Hello, world!",
+    emoji: "🇬🇧",
+    colorVar: "--pt-portuguese",
+    lessons: englishLessons,
+  },
+  {
+    id: "ciencias",
+    name: "Ciências",
+    tagline: "Descobre como tudo funciona",
+    emoji: "🔬",
+    colorVar: "--pt-math",
+    lessons: scienceLessons,
+  },
+  {
+    id: "cidadania",
+    name: "Cidadania",
+    tagline: "Vamos viver bem juntos",
+    emoji: "🌟",
+    colorVar: "--pt-world",
+    lessons: cidadaniaLessons,
+  },
 ];
 
 // Convert to question objects with answerIndex
 const toLesson = (l) => ({
-  id: l.id, title: l.title, emoji: l.emoji, grade: l.grade,
+  id: l.id,
+  title: l.title,
+  emoji: l.emoji,
+  grade: l.grade,
   questions: l.questions.map(([prompt, correct, distractors]) => {
     const opts = [correct, ...distractors].slice(0, 4);
     // shuffle deterministically
@@ -242,7 +362,7 @@ const toLesson = (l) => ({
   }),
 });
 
-const out = subjectsExtra.map(s => ({ ...s, lessons: s.lessons.map(toLesson) }));
+const out = subjectsExtra.map((s) => ({ ...s, lessons: s.lessons.map(toLesson) }));
 
 const ts = `// AUTO-GENERATED by scripts/generate-curriculum-extra.mjs
 import type { Subject } from "./curriculum";
@@ -252,4 +372,6 @@ export const SUBJECTS_EXTRA: Subject[] = ${JSON.stringify(out, null, 2)} as Subj
 fs.writeFileSync("src/lib/curriculumExtra.ts", ts);
 const totalLessons = out.reduce((s, x) => s + x.lessons.length, 0);
 const totalQ = out.reduce((s, x) => s + x.lessons.reduce((a, l) => a + l.questions.length, 0), 0);
-console.log(`wrote curriculumExtra.ts — ${out.length} subjects, ${totalLessons} lessons, ${totalQ} questions`);
+console.log(
+  `wrote curriculumExtra.ts — ${out.length} subjects, ${totalLessons} lessons, ${totalQ} questions`,
+);

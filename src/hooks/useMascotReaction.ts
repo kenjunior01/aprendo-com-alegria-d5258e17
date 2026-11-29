@@ -31,10 +31,7 @@ const PHRASES: Record<ReactionEvent, (name?: string) => string[]> = {
     `Não faz mal${n ? `, ${n}` : ""}. Eu acredito em ti!`,
     "Respira fundo e tenta de novo.",
   ],
-  levelUp: (n) => [
-    `Subiste de nível${n ? `, ${n}` : ""}! 🎉`,
-    "Mais um nível desbloqueado!",
-  ],
+  levelUp: (n) => [`Subiste de nível${n ? `, ${n}` : ""}! 🎉`, "Mais um nível desbloqueado!"],
   streakSave: () => ["Salvaste a tua sequência! 🔥"],
   comboUp: () => ["Combo a aumentar! ⚡", "Em chamas! 🔥"],
   idleLong: (n) => [`Ainda aí${n ? `, ${n}` : ""}? Vamos continuar!`],
@@ -75,7 +72,13 @@ export function useMascotReaction({ childName, speak = false }: Options = {}) {
       setBubble(text);
 
       // Haptic
-      if (event === "correct" || event === "levelUp" || event === "comboUp" || event === "streakSave" || event === "outro") {
+      if (
+        event === "correct" ||
+        event === "levelUp" ||
+        event === "comboUp" ||
+        event === "streakSave" ||
+        event === "outro"
+      ) {
         haptic("success");
       } else if (event === "wrong") {
         haptic("error");
@@ -98,10 +101,13 @@ export function useMascotReaction({ childName, speak = false }: Options = {}) {
       }
 
       // Voltar ao neutro após algum tempo
-      timerRef.current = setTimeout(() => {
-        setBubble(null);
-        setMood("neutral");
-      }, event === "levelUp" || event === "outro" ? 3600 : 2400);
+      timerRef.current = setTimeout(
+        () => {
+          setBubble(null);
+          setMood("neutral");
+        },
+        event === "levelUp" || event === "outro" ? 3600 : 2400,
+      );
     },
     [childName, speak],
   );
