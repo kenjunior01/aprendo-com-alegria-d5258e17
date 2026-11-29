@@ -14,9 +14,17 @@
 
 // Estrutura de preços institucionais por volume (tiers) — fonte única.
 import { totalMensalEur } from "./schoolPricing";
+import { detectRegion, type RegionCode } from "./region";
+import { loadProfile } from "./storage";
+import { FX_PAG, type PaisFxId } from "./fx";
 
-/** Países suportados na secção de pagamento (mesmo conjunto da calculadora). */
-export type PaisPagId = "pt" | "mz" | "ao" | "cv" | "br";
+// Câmbio de referência vive em fx.ts (fonte única, módulo puro) —
+// partilhado com as server functions (PDFs/propostas) e os kits.
+export { FX_PAG };
+
+/** Países suportados na secção de pagamento (mesmo conjunto da calculadora).
+ *  Inclui todos os PALOP da home + África do Sul (rand). */
+export type PaisPagId = PaisFxId;
 
 export const PAYMENTS = {
   /** Username do paypal.me da conta PayPal Business (⚠️ trocar pelo real). */
@@ -65,16 +73,49 @@ export function referenciaPagamento(escola: string): string {
   return `KIDZ-${suf}`;
 }
 
-// Equivalente local do total mensal (câmbio de referência; cobrança em EUR).
-// Mesmas taxas usadas na calculadora e na proposta — fontes únicas: 69 / 1000 / 110 / 6.
-export const FX_PAG: Record<string, { nome: string; taxa: number; fmt: (v: number) => string }> = {
-  mz: { nome: "meticais", taxa: 69, fmt: (v) => `${Math.round(v).toLocaleString("pt-PT")} MT` },
-  ao: { nome: "kwanzas", taxa: 1000, fmt: (v) => `${Math.round(v).toLocaleString("pt-PT")} Kz` },
-  cv: { nome: "escudos", taxa: 110, fmt: (v) => `${Math.round(v).toLocaleString("pt-PT")} Esc` },
-  br: { nome: "reais", taxa: 6, fmt: (v) => `R$ ${v.toFixed(2).replace(".", ",")}` },
-};
-
 /** Normaliza o país vindo do localStorage/props — nunca rebenta com lixo. */
 export function paisSeguro(pais: string | undefined): PaisPagId {
   return pais && (pais === "pt" || pais in FX_PAG) ? (pais as PaisPagId) : "pt";
+}
+
+// ============ Câmbio automático por região ============
+// A moeda mostrada acompanha o país da criança/família SEM toque manual:
+// 1) kidoz-pais (escolha consciente, partilhada com a home) →
+// 2) região do perfil (gravada no cadastro) →
+// 3) deteção do browser (idioma/fuso horário) → 4) EUR (base).
+
+const REGION_TO_PAIS: Partial<Record<RegionCode, PaisPagId>> = {
+  PT: "pt",
+  MZ: "mz",
+  AO: "ao",
+  CV: "cv",
+  ST: "st",
+  GW: "gw",
+  ZA: "za",
+  BR: "br",
+};
+
+/** País de pagamento da região (EUR para regiões sem câmbio próprio, ex: US/GB). */
+export function paisDaRegiao(region?: RegionCode | null): PaisPagId {
+  if (region && REGION_TO_PAIS[region]) return REGION_TO_PAIS[region];
+  return "pt";
+}
+
+/** País inicial das calculadoras: escolha guardada → perfil → deteção automática. */
+export function paisInicialPag(): PaisPagId {
+  try {
+    const saved = localStorage.getItem("kidoz-pais")?.toLowerCase();
+    if (saved && (saved === "pt" || saved in FX_PAG)) return saved as PaisPagId;
+  } catch {
+    /* noop */
+  }
+  return paisDaRegiao(loadProfile()?.region ?? detectRegion().code);
+}
+
+/** Equivalência local de um valor EUR — "≈ 551 MT"; null fora da zona €/sem câmbio. */
+export function fxEquiv(valorEur: number, pais?: PaisPagId): string | null {
+  const p = pais ?? paisInicialPag();
+  const fx = FX_PAG[p];
+  if (!fx || p === "pt") return null;
+  return `≈ ${fx.fmt(valorEur * fx.taxa)}`;
 }
