@@ -5,6 +5,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { ChunkyButton } from "@/components/ChunkyButton";
 import { createPortalSession } from "@/utils/payments.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
+import { FxNote } from "@/components/FxNote";
 import { toast } from "sonner";
 
 const PLAN_LABELS: Record<string, string> = {
@@ -45,8 +46,10 @@ export function PremiumStatusPanel() {
           <div className="flex-1">
             <h2 className="font-display text-xl">Desbloqueia o Kidoz Premium</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Acesso ilimitado, Mocha IA, modo família e relatórios. Desde 5,00€/mês (anual), cancela quando quiser.
+              Acesso ilimitado, Mocha IA, modo família e relatórios. Desde 5,00€/mês (anual),
+              cancela quando quiser.
             </p>
+            <FxNote className="mt-1 text-xs text-muted-foreground" />
             <Link to="/premium" className="mt-3 inline-block">
               <ChunkyButton>
                 <Sparkles className="mr-1 inline h-4 w-4" /> Ver planos
