@@ -119,3 +119,24 @@ export function fxEquiv(valorEur: number, pais?: PaisPagId): string | null {
   if (!fx || p === "pt") return null;
   return `≈ ${fx.fmt(valorEur * fx.taxa)}`;
 }
+
+// ============ Fora da área (US/GB): equivalência só-de-display ============
+// Quem não tem país de cobrança próprio (browser en-US/en-GB — diáspora)
+// não devia ficar sem nota de câmbio: mostra o equivalente em USD/GBP.
+// A cobrança continua sempre em EUR — nunca entra em listas de país nem
+// enums de server functions (a mesma validação de sempre protege o fluxo).
+
+/** Moeda de display fora da área ("us" | "gb") ou null (país próprio/PT). */
+export function moedaForaArea(): "us" | "gb" | null {
+  if (paisInicialPag() !== "pt") return null; // já abre na moeda do país
+  const code = loadProfile()?.region ?? detectRegion().code;
+  return code === "US" ? "us" : code === "GB" ? "gb" : null;
+}
+
+/** Equivalência local fora da área: "≈ $5,80" (null em PT/sem região EN). */
+export function fxEquivFora(valorEur: number): string | null {
+  const m = moedaForaArea();
+  if (!m) return null;
+  const fx = entradaAtual(m);
+  return fx ? `≈ ${fx.fmt(valorEur * fx.taxa)}` : null;
+}

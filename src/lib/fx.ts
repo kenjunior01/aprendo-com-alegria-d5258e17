@@ -41,6 +41,18 @@ export const PAIS_NOME: Record<string, string> = {
   br: "Brasil",
 };
 
+// ===== Fora da área de cobrança (só display: US/GB — diáspora) =====
+// Visitantes sem país de cobrança próprio (browser en-US/en-GB) viam só o
+// preço em €, sem equivalente local. A cobrança continua SEMPRE em EUR —
+// estas entradas NUNCA entram em listas de país, enums de server functions
+// nem métodos de pagamento (FX_PAG/PAIS_NOME continuam com os 8 países).
+// Taxas de referência (nov/2026): USD 1,16 · GBP 0,86 — revisão trimestral;
+// o Admin pode sobrepor via fxTaxas (keys us/gb), como nas 8 moedas.
+export const FX_FORA: Record<string, FxEntry> = {
+  us: { nome: "dólares", taxa: 1.16, fmt: (v) => `$${v.toFixed(2).replace(".", ",")}` },
+  gb: { nome: "libras", taxa: 0.86, fmt: (v) => `£${v.toFixed(2).replace(".", ",")}` },
+};
+
 // ===== Taxas vivas (atualização sem redeploy) =====
 // O Admin pode sobrepor taxas atualizadas (guardadas em content_settings,
 // key 'fxTaxas', pelo fxVivas.ts no cliente). Enquanto não houver override,
@@ -51,13 +63,14 @@ export interface TaxaViva {
   taxa: number;
 }
 
-const VIVAS: Partial<Record<PaisFxId, TaxaViva>> = {};
+const VIVAS: Record<string, TaxaViva> = {};
 
 /** Carrega overrides vindos do Admin (ignora países/taxas inválidas). */
 export function definirTaxasVivas(t: Partial<Record<string, TaxaViva>> | null | undefined): void {
   for (const [k, v] of Object.entries(t ?? {})) {
-    const id = k.toLowerCase() as PaisFxId;
-    if (id in FX_PAG && v && Number.isFinite(v.taxa) && v.taxa > 0) VIVAS[id] = { taxa: v.taxa };
+    const id = k.toLowerCase();
+    if ((id in FX_PAG || id in FX_FORA) && v && Number.isFinite(v.taxa) && v.taxa > 0)
+      VIVAS[id] = { taxa: v.taxa };
   }
 }
 
@@ -68,14 +81,15 @@ export function limparTaxasVivas(): void {
 
 /** Taxa efetiva de um país: override vivo, senão a de referência. */
 export function taxaAtual(id: string): number {
-  const viva = VIVAS[id.toLowerCase() as PaisFxId];
-  return viva ? viva.taxa : (FX_PAG[id.toLowerCase()]?.taxa ?? 1);
+  const k = id.toLowerCase();
+  const viva = VIVAS[k];
+  return viva ? viva.taxa : (FX_PAG[k]?.taxa ?? FX_FORA[k]?.taxa ?? 1);
 }
 
 /** Entrada efetiva de um país (fmt do fx.ts + taxa viva, se houver). */
 export function entradaAtual(id: string): FxEntry | undefined {
-  const p = id.toLowerCase() as PaisFxId;
-  const base = FX_PAG[p];
+  const p = id.toLowerCase();
+  const base = FX_PAG[p] ?? FX_FORA[p];
   if (!base) return undefined;
   const viva = VIVAS[p];
   return viva ? { ...base, taxa: viva.taxa } : base;
