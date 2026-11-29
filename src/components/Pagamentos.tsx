@@ -19,12 +19,13 @@ import {
 } from "lucide-react";
 import {
   PAYMENTS,
-  FX_PAG,
   paisSeguro,
   paypalMeLink,
   referenciaPagamento,
   type PaisPagId,
 } from "@/lib/payments";
+import { entradaAtual } from "@/lib/fx";
+import { useFxVivas } from "@/lib/fxVivas";
 import { totalMensalEur, precoPorAluno } from "@/lib/schoolPricing";
 
 const PAISES_PAG = [
@@ -53,12 +54,14 @@ export function Pagamentos({ alunos, pais, onEscolherPais }: PagamentosProps) {
   const p = paisSeguro(pais);
   const [escola, setEscola] = useState("");
   const [copiado, setCopiado] = useState(false);
+  // Taxas vivas do Admin: o equivalente local acompanha a taxa atualizada.
+  useFxVivas();
 
   const valor = totalMensalEur(alunos);
   const unitario = precoPorAluno(alunos);
   const unitLabel = unitario.toFixed(2).replace(".", ",") + "€";
   const sufixo = "/mês";
-  const fx = FX_PAG[p];
+  const fx = entradaAtual(p);
 
   const referencia = useMemo(() => referenciaPagamento(escola || "Instituição"), [escola]);
 
@@ -136,7 +139,7 @@ export function Pagamentos({ alunos, pais, onEscolherPais }: PagamentosProps) {
       {/* Faturação mensal — simples, sem fidelização (decisão out/2026: sem planos anuais) */}
       <div className="mt-3 rounded-2xl bg-primary/10 px-4 py-2.5 text-center text-sm font-bold text-primary">
         {eur(valor)}/mês · {unitLabel} × {alunos} alunos · IVA incluído
-        {p !== "pt" && (
+        {fx && p !== "pt" && (
           <span className="mt-0.5 block text-xs font-semibold text-primary/80">
             ≈ {fx.fmt(valor * fx.taxa)} {sufixo} (câmbio de referência — a cobrança é feita em
             euros)

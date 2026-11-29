@@ -40,3 +40,43 @@ export const PAIS_NOME: Record<string, string> = {
   za: "África do Sul",
   br: "Brasil",
 };
+
+// ===== Taxas vivas (atualização sem redeploy) =====
+// O Admin pode sobrepor taxas atualizadas (guardadas em content_settings,
+// key 'fxTaxas', pelo fxVivas.ts no cliente). Enquanto não houver override,
+// tudo continua a usar as taxas de referência da tabela FX_PAG acima.
+// Módulo continua PURO (zero imports) — seguro em server functions.
+
+export interface TaxaViva {
+  taxa: number;
+}
+
+const VIVAS: Partial<Record<PaisFxId, TaxaViva>> = {};
+
+/** Carrega overrides vindos do Admin (ignora países/taxas inválidas). */
+export function definirTaxasVivas(t: Partial<Record<string, TaxaViva>> | null | undefined): void {
+  for (const [k, v] of Object.entries(t ?? {})) {
+    const id = k.toLowerCase() as PaisFxId;
+    if (id in FX_PAG && v && Number.isFinite(v.taxa) && v.taxa > 0) VIVAS[id] = { taxa: v.taxa };
+  }
+}
+
+/** Limpa overrides — volta a usar as taxas de referência do fx.ts. */
+export function limparTaxasVivas(): void {
+  for (const k of Object.keys(VIVAS)) delete VIVAS[k as PaisFxId];
+}
+
+/** Taxa efetiva de um país: override vivo, senão a de referência. */
+export function taxaAtual(id: string): number {
+  const viva = VIVAS[id.toLowerCase() as PaisFxId];
+  return viva ? viva.taxa : (FX_PAG[id.toLowerCase()]?.taxa ?? 1);
+}
+
+/** Entrada efetiva de um país (fmt do fx.ts + taxa viva, se houver). */
+export function entradaAtual(id: string): FxEntry | undefined {
+  const p = id.toLowerCase() as PaisFxId;
+  const base = FX_PAG[p];
+  if (!base) return undefined;
+  const viva = VIVAS[p];
+  return viva ? { ...base, taxa: viva.taxa } : base;
+}

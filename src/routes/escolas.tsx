@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/dialog";
 import { loadProfile, type Profile } from "@/lib/storage";
 import { paisInicialPag } from "@/lib/payments";
+import { taxaAtual } from "@/lib/fx";
+import { useFxVivas } from "@/lib/fxVivas";
 import { useAuth } from "@/hooks/useAuth";
 import { JoinClassCard } from "@/components/JoinClassCard";
 import { SchoolLeadForm } from "@/components/SchoolLeadForm";
@@ -293,6 +295,9 @@ function EscolasPage() {
   const [students, setStudents] = useState<number>(MIN_STUDENTS);
   const [paisCalc, setPaisCalc] = useState<PaisCalcId>("pt");
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  // Taxas vivas do Admin (fxVivas): chegam após o mount e re-renderizam a
+  // calculadora com taxaAtual() — atualização de câmbio sem redeploy.
+  useFxVivas();
 
   useEffect(() => {
     const p = loadProfile();
@@ -631,13 +636,13 @@ function EscolasPage() {
                 ≈{" "}
                 {paisCalc !== "pt" && FX_CALC[paisCalc]
                   ? `${FX_CALC[paisCalc].fmt(
-                      (monthly * FX_CALC[paisCalc].taxa) / students / 21,
+                      (monthly * taxaAtual(paisCalc)) / students / 21,
                     )} por aluno por dia útil`
                   : `${((monthly / students / 21) * 100).toFixed(0)} cêntimos por aluno por dia útil`}
               </p>
               {paisCalc !== "pt" && FX_CALC[paisCalc] && (
                 <p className="mt-1 font-display text-lg font-bold">
-                  ≈ {FX_CALC[paisCalc].fmt(monthly * FX_CALC[paisCalc].taxa)} por mês
+                  ≈ {FX_CALC[paisCalc].fmt(monthly * taxaAtual(paisCalc))} por mês
                 </p>
               )}
               <p className="mt-1 text-xs font-semibold text-primary/80">

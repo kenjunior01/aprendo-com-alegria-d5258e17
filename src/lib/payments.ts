@@ -16,7 +16,7 @@
 import { totalMensalEur } from "./schoolPricing";
 import { detectRegion, type RegionCode } from "./region";
 import { loadProfile } from "./storage";
-import { FX_PAG, type PaisFxId } from "./fx";
+import { FX_PAG, entradaAtual, type PaisFxId } from "./fx";
 
 // Câmbio de referência vive em fx.ts (fonte única, módulo puro) —
 // partilhado com as server functions (PDFs/propostas) e os kits.
@@ -115,7 +115,7 @@ export function paisInicialPag(): PaisPagId {
 /** Equivalência local de um valor EUR — "≈ 551 MT"; null fora da zona €/sem câmbio. */
 export function fxEquiv(valorEur: number, pais?: PaisPagId): string | null {
   const p = pais ?? paisInicialPag();
-  const fx = FX_PAG[p];
+  const fx = entradaAtual(p);
   if (!fx || p === "pt") return null;
   return `≈ ${fx.fmt(valorEur * fx.taxa)}`;
 }

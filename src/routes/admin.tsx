@@ -61,6 +61,7 @@ import {
   XCircle,
   GripVertical,
   RotateCcw,
+  Banknote,
 } from "lucide-react";
 import {
   DndContext,
@@ -92,6 +93,7 @@ import {
   Legend,
 } from "recharts";
 import { ContentSettingsTab } from "@/components/admin/ContentSettingsTab";
+import { FxTaxasTab } from "@/components/admin/FxTaxasTab";
 import { RouteError } from "@/components/RouteError";
 import type { Json } from "@/integrations/supabase/types";
 
@@ -255,6 +257,10 @@ function AdminDashboard() {
                 <Sparkles className="h-4 w-4 mr-1" />
                 Conteúdo & Idades
               </TabsTrigger>
+              <TabsTrigger value="fx">
+                <Banknote className="h-4 w-4 mr-1" />
+                Taxas de Câmbio
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="overview" className="mt-6">
@@ -292,6 +298,9 @@ function AdminDashboard() {
             </TabsContent>
             <TabsContent value="content-settings" className="mt-6">
               <ContentSettingsTab />
+            </TabsContent>
+            <TabsContent value="fx" className="mt-6">
+              <FxTaxasTab />
             </TabsContent>
           </Tabs>
         </main>

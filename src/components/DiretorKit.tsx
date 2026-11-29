@@ -13,6 +13,8 @@ import { generateProposal } from "@/lib/proposal.functions";
 import { generateCartaFundadora } from "@/lib/certificado.functions";
 import { precoPorAluno, totalMensalEur } from "@/lib/schoolPricing";
 import { FX_PAG, paisInicialPag } from "@/lib/payments";
+import { taxaAtual } from "@/lib/fx";
+import { useFxVivas } from "@/lib/fxVivas";
 
 const PRESETS = [
   { label: "1 turma", alunos: 24 },
@@ -58,6 +60,8 @@ export function DiretorKit() {
   const [erro, setErro] = useState<string | null>(null);
   const [cartaBusy, setCartaBusy] = useState(false);
   const [cartaOk, setCartaOk] = useState(false);
+  // Taxas vivas do Admin: recomputam a proposta/cartão quando chegam.
+  const vivas = useFxVivas();
 
   // País partilhado com a home e a calculadora (kidoz-pais)
   useEffect(() => {
@@ -94,7 +98,9 @@ export function DiretorKit() {
       "INVESTIMENTO",
       `${unitLabel} por aluno/mês (IVA incluído, desconto por volume automático). Com ±${alunos} alunos: ${eur(monthly)}/mês — cerca de ${Math.ceil((monthly / Math.max(1, alunos) / 21) * 100)} cêntimos por dia útil por aluno. Cancelamento a qualquer momento.`,
       pais !== "pt"
-        ? `Equivalente de referência: ${fx.fmt(monthly * fx.taxa)}/mês (câmbio de referência; cobrança em euros).`
+        ? `Equivalente de referência: ${fx.fmt(monthly * taxaAtual(pais))}/mês (${
+            vivas.em ? `câmbio atualizado a ${vivas.em}` : "câmbio de referência"
+          }; cobrança em euros).`
         : "",
       "",
       "PLANO PILOTO SUGERIDO (4 SEMANAS)",
@@ -116,7 +122,7 @@ export function DiretorKit() {
     ]
       .filter(Boolean)
       .join("\n");
-  }, [alunos, pais, unitLabel]);
+  }, [alunos, pais, unitLabel, vivas]);
 
   const copy = async () => {
     try {
@@ -133,7 +139,9 @@ export function DiretorKit() {
     setBusy(true);
     setErro(null);
     try {
-      const r = await generateProposal({ data: { escola: escola.trim(), alunos, pais } });
+      const r = await generateProposal({
+        data: { escola: escola.trim(), alunos, pais, taxa: taxaAtual(pais) },
+      });
       if ("error" in r && r.error) {
         setErro(r.error);
         return;
@@ -205,7 +213,7 @@ export function DiretorKit() {
     }
   };
 
-  const fx = FX_PROPOSTA[pais];
+  const fx = { ...FX_PROPOSTA[pais], taxa: taxaAtual(pais) };
 
   return (
     <section className="card-chunky mt-8 rounded-3xl border-2 border-border bg-card p-6 sm:p-8">

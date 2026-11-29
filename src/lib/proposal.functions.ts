@@ -14,6 +14,9 @@ const Input = z.object({
   escola: z.string().max(80).default(""),
   alunos: z.number().int().min(1).max(5000),
   pais: z.enum(["pt", "mz", "ao", "cv", "st", "gw", "za", "br"]).default("pt"),
+  // Taxa viva do fx.ts (enviada pelo DiretorKit quando o Admin atualizou o
+  // câmbio em content_settings) — o PDF acompanha o que o diretor viu no site.
+  taxa: z.number().min(0.1).max(100000).optional(),
 });
 
 // Moeda local para o equivalente de referência (cobrança continua em EUR).
@@ -30,8 +33,8 @@ export const generateProposal = createServerFn({ method: "POST" })
     }
     inFlight++;
     try {
-      const { escola, alunos, pais } = data;
-      const moeda = MOEDA[pais];
+      const { escola, alunos, pais, taxa } = data;
+      const moeda = taxa ? { ...MOEDA[pais], taxa } : MOEDA[pais];
       const unitario = precoPorAluno(alunos);
       const unitLabel = unitario.toFixed(2).replace(".", ",") + "\u20ac";
       const centDia = Math.max(1, Math.ceil((unitario / 21) * 100));

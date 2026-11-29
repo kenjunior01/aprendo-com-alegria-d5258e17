@@ -7,6 +7,8 @@ import { MASCOTS } from "@/lib/mascots";
 import { localProfile, refreshProfile } from "@/lib/profileFast";
 import { useEffect, useState, type ReactNode } from "react";
 import { detectRegion, regionBadgeText, REGIONS, type RegionInfo } from "@/lib/region";
+import { taxaAtual } from "@/lib/fx";
+import { useFxVivas } from "@/lib/fxVivas";
 import { RouteError } from "@/components/RouteError";
 import { CountUp } from "@/components/CountUp";
 import { HandUnderline } from "@/components/HandUnderline";
@@ -817,7 +819,10 @@ const FX_TEASER: Record<string, { taxa: number; fmt: (v: number) => string }> = 
 };
 
 function SchoolsTeaser({ pais }: { pais: string }) {
-  const fx = FX_TEASER[pais];
+  // Taxas vivas do Admin: o teaser mostra a taxa atualizada sem redeploy.
+  useFxVivas();
+  const fxBase = FX_TEASER[pais];
+  const fx = fxBase ? { ...fxBase, taxa: taxaAtual(pais.toLowerCase()) } : undefined;
   const cards = [
     {
       e: "📊",
