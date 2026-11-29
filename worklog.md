@@ -49,3 +49,15 @@ Verificação: tsc 0 · eslint 0 · build OK; E2E ao vivo — /escolas com ZA: s
 Nota de infraestrutura: 2.º rollback de snapshot durante esta sessão — o commit local 8b03ca6 perdeu-se a meio do push (HEAD voltou a 0f81a97); os lotes 1-3 já estavam no remoto (72aa522 core, b331fb8 cartões premium, 1635a56 /premium); o estado local foi reconstruído re-aplicando os patches idênticos e re-verificado (tsc 0 · eslint 0 · build OK) antes dos lotes restantes.
 
 Roadmap (documentado, não bloqueante): (a) UI escrita continua PT para regiões EN (US/ZA/GB) — por design até existir i18n completo; voz já muda para en-US; (b) geolocalização por IP (CF-IPCountry do Cloudflare) como fallback extra ao fuso/idioma; (c) atualização automática das taxas (edge function com cache mensal) em vez de revisão trimestral manual.
+
+## Taxas de câmbio vivas sem redeploy (2026-11-29)
+
+- Gap ① fechado: nova aba "Taxas de Câmbio" no Admin (FxTaxasTab.tsx) guarda overrides em content_settings (key 'fxTaxas'); fxVivas.ts (novo) entrega-os ao fx.ts em cada visita — definirTaxasVivas/taxaAtual/entradaAtual. Calculadora /escolas, DiretorKit (incl. PDF da proposta com taxa viva), Pagamentos, FxNote e home mostram o equivalente local com a taxa atualizada SEM redeploy; fallback seguro nas referências estáticas do fx.ts se a leitura falhar (offline/RLS).
+
+## Fora da área: equivalência USD/GBP para visitantes US/GB (2026-11-30)
+
+- Gap ③ fechado: famílias da diáspora (browser en-US/en-GB ou perfil região US/GB) resolviam para PT em paisDaRegiao() e o FxNote não renderizava nada — viam só €, sem equivalente local. Agora: FX_FORA no fx.ts (us: 1,16 $ · gb: 0,86 £ por 1 €, referência nov/2026, revisão trimestral) e fxEquivFora()/moedaForaArea() no payments.ts — o FxNote faz fallback fxEquiv() ?? fxEquivFora(), cobrindo /premium, ParentPremiumCard, PremiumStatusPanel e PremiumUpsell. Exemplos no plano família (5 €/mês): "≈ $5,80/mês" (US) · "≈ £4,30/mês" (GB).
+- SÓ display: FX_PAG/PAIS_NOME e os z.enum das server functions/listas de país continuam com os 8 países da área de cobrança — us/gb NUNCA entram em cobrança (a classe do bug "reading 'nome'" fica impossível por construção). kidoz-pais="US" que o signup grava para perfis com região US continua inócuo para pagamentos (validação `in FX_PAG`) e agora alimenta a equivalência em $ via moedaForaArea().
+- As moedas fora da área usam o MESMO canal das taxas vivas: definirTaxasVivas aceita keys us/gb, logo o Admin pode sobrepor USD/GBP via fxTaxas (edição direta na content_settings; a UI da aba lista as 8 de cobrança).
+- 4.º rollback de snapshot nesta sessão (local voltou ao pré-câmbio 0f81a97) — sem perda desta vez: tudo já estava no remoto; git ls-remote + fetch + reset --hard reconstruíram 0fa4f28 em segundos (remoto como fonte de verdade).
+- Verificação: tsc --noEmit 0 · eslint (fx.ts, payments.ts, FxNote.tsx) 0. E2E visual fica para o deploy (a nota resolve pós-hidratação, invisível em SSR/curl por design anti-mismatch).
