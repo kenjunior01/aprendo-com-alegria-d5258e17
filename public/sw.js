@@ -4,17 +4,17 @@
 //  - Static assets (JS/CSS/img/fonts): StaleWhileRevalidate
 //  - Same-origin API responses are NOT cached (avoid stale data)
 
-const CACHE_VERSION = 'kidoz-v4';
+const CACHE_VERSION = "kidoz-v4";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const HTML_CACHE = `${CACHE_VERSION}-html`;
 const PRECACHE_URLS = [
-    "/tutorial",
-  '/',
-  '/manifest.webmanifest',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/robots.txt',
-  '/sitemap.xml',
+  "/tutorial",
+  "/",
+  "/manifest.webmanifest",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/robots.txt",
+  "/sitemap.xml",
 ];
 
 // Offline fallback HTML (inline to avoid extra fetch)
@@ -43,80 +43,98 @@ const OFFLINE_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
-self.addEventListener('install', (event) => {
+self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((c) => c.addAll(PRECACHE_URLS).catch(() => {}))
+    caches
+      .open(STATIC_CACHE)
+      .then((c) => c.addAll(PRECACHE_URLS).catch(() => {}))
       .then(() => self.skipWaiting()),
   );
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => !k.startsWith(CACHE_VERSION)).map((k) => caches.delete(k)));
+      await Promise.all(
+        keys.filter((k) => !k.startsWith(CACHE_VERSION)).map((k) => caches.delete(k)),
+      );
       await self.clients.claim();
     })(),
   );
 });
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
   // Skip API, auth, server functions
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/_serverFn') || url.pathname.startsWith('/_server')) return;
+  if (
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/_serverFn") ||
+    url.pathname.startsWith("/_server")
+  )
+    return;
 
   // HTML navigations → network-first with offline fallback
-  if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
-    event.respondWith((async () => {
-      try {
-        const fresh = await fetch(req);
-        const cache = await caches.open(HTML_CACHE);
-        cache.put(req, fresh.clone()).catch(() => {});
-        return fresh;
-      } catch {
-        const cached = await caches.match(req);
-        if (cached) return cached;
-        // Return styled offline page
-        return new Response(OFFLINE_HTML, {
-          status: 503,
-          headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
-        });
-      }
-    })());
+  if (req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html")) {
+    event.respondWith(
+      (async () => {
+        try {
+          const fresh = await fetch(req);
+          const cache = await caches.open(HTML_CACHE);
+          cache.put(req, fresh.clone()).catch(() => {});
+          return fresh;
+        } catch {
+          const cached = await caches.match(req);
+          if (cached) return cached;
+          // Return styled offline page
+          return new Response(OFFLINE_HTML, {
+            status: 503,
+            headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+          });
+        }
+      })(),
+    );
     return;
   }
 
   // Assets → stale-while-revalidate
   if (/\.(?:js|css|woff2?|ttf|otf|png|jpg|jpeg|svg|webp|ico|webmanifest)$/i.test(url.pathname)) {
-    event.respondWith((async () => {
-      const cache = await caches.open(STATIC_CACHE);
-      const cached = await cache.match(req);
-      const network = fetch(req).then((res) => {
-        if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()).catch(() => {});
-        return res;
-      }).catch(() => null);
-      return cached || (await network) || new Response('', { status: 504 });
-    })());
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(STATIC_CACHE);
+        const cached = await cache.match(req);
+        const network = fetch(req)
+          .then((res) => {
+            if (res && (res.ok || res.type === "opaque"))
+              cache.put(req, res.clone()).catch(() => {});
+            return res;
+          })
+          .catch(() => null);
+        return cached || (await network) || new Response("", { status: 504 });
+      })(),
+    );
     return;
   }
 
   // Fontes externas (Google Fonts) → cache-first (mudam raramente)
   if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
-    event.respondWith((async () => {
-      const cache = await caches.open(STATIC_CACHE);
-      const cached = await cache.match(req);
-      if (cached) return cached;
-      try {
-        const res = await fetch(req);
-        if (res.ok || res.type === 'opaque') cache.put(req, res.clone()).catch(() => {});
-        return res;
-      } catch {
-        return new Response('', { status: 504 });
-      }
-    })());
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(STATIC_CACHE);
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        try {
+          const res = await fetch(req);
+          if (res.ok || res.type === "opaque") cache.put(req, res.clone()).catch(() => {});
+          return res;
+        } catch {
+          return new Response("", { status: 504 });
+        }
+      })(),
+    );
   }
 });

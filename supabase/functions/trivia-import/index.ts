@@ -45,12 +45,24 @@ interface NormQ {
 
 const decode = (s: string) =>
   s
-    .replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&shy;/g, "")
-    .replace(/&eacute;/g, "é").replace(/&aacute;/g, "á").replace(/&iacute;/g, "í")
-    .replace(/&oacute;/g, "ó").replace(/&uacute;/g, "ú").replace(/&ntilde;/g, "ñ");
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&shy;/g, "")
+    .replace(/&eacute;/g, "é")
+    .replace(/&aacute;/g, "á")
+    .replace(/&iacute;/g, "í")
+    .replace(/&oacute;/g, "ó")
+    .replace(/&uacute;/g, "ú")
+    .replace(/&ntilde;/g, "ñ");
 
-async function fetchOpenTdb(catId: number, amount: number, difficulty: string): Promise<OpenTdbQ[]> {
+async function fetchOpenTdb(
+  catId: number,
+  amount: number,
+  difficulty: string,
+): Promise<OpenTdbQ[]> {
   const url = `https://opentdb.com/api.php?amount=${amount}&category=${catId}&difficulty=${difficulty}&type=multiple`;
   const r = await fetch(url);
   if (!r.ok) throw new Error(`opentdb ${r.status}`);
@@ -71,7 +83,10 @@ ${JSON.stringify(items)}`;
     body: JSON.stringify({
       model: "google/gemini-2.5-flash",
       messages: [
-        { role: "system", content: "És um tradutor PT-PT preciso. Devolves apenas JSON válido, sem markdown." },
+        {
+          role: "system",
+          content: "És um tradutor PT-PT preciso. Devolves apenas JSON válido, sem markdown.",
+        },
         { role: "user", content: prompt },
       ],
       response_format: { type: "json_object" },
@@ -85,13 +100,18 @@ ${JSON.stringify(items)}`;
   const text = j.choices?.[0]?.message?.content ?? "";
   try {
     const parsed = JSON.parse(text);
-    const arr: NormQ[] = Array.isArray(parsed) ? parsed : (parsed.questions ?? parsed.items ?? items);
+    const arr: NormQ[] = Array.isArray(parsed)
+      ? parsed
+      : (parsed.questions ?? parsed.items ?? items);
     if (!Array.isArray(arr) || arr.length !== items.length) return items;
     return arr.map((q, i) => ({
       category: items[i].category,
       difficulty: items[i].difficulty,
       prompt: String(q.prompt ?? items[i].prompt),
-      options: Array.isArray(q.options) && q.options.length === 4 ? q.options.map(String) : items[i].options,
+      options:
+        Array.isArray(q.options) && q.options.length === 4
+          ? q.options.map(String)
+          : items[i].options,
       answerIndex: items[i].answerIndex,
     }));
   } catch {
@@ -102,8 +122,14 @@ ${JSON.stringify(items)}`;
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
-    const { category = "general", difficulty = "easy", count = 25, force = false } =
-      req.method === "POST" ? await req.json().catch(() => ({})) : Object.fromEntries(new URL(req.url).searchParams);
+    const {
+      category = "general",
+      difficulty = "easy",
+      count = 25,
+      force = false,
+    } = req.method === "POST"
+      ? await req.json().catch(() => ({}))
+      : Object.fromEntries(new URL(req.url).searchParams);
 
     const catId = CATEGORY_MAP[category] ?? CATEGORY_MAP.general;
     const supabase = createClient(
@@ -116,7 +142,9 @@ Deno.serve(async (req) => {
       const { data: cached } = await supabase
         .from("trivia_cache")
         .select("questions, fetched_at")
-        .eq("category", category).eq("difficulty", difficulty).eq("lang", "pt-PT")
+        .eq("category", category)
+        .eq("difficulty", difficulty)
+        .eq("lang", "pt-PT")
         .maybeSingle();
       if (cached && Date.now() - new Date(cached.fetched_at).getTime() < TTL_MS) {
         const qs = (cached.questions as NormQ[]).slice(0, Number(count));
@@ -127,13 +155,20 @@ Deno.serve(async (req) => {
     }
 
     // 2) fetch from opentdb
-    const raw = await fetchOpenTdb(catId, Math.min(50, Math.max(10, Number(count))), String(difficulty));
+    const raw = await fetchOpenTdb(
+      catId,
+      Math.min(50, Math.max(10, Number(count))),
+      String(difficulty),
+    );
     const norm: NormQ[] = raw.map((q) => {
       const correct = decode(q.correct_answer);
       const opts = [...q.incorrect_answers.map(decode), correct].sort(() => Math.random() - 0.5);
       return {
-        category, difficulty: q.difficulty,
-        prompt: decode(q.question), options: opts, answerIndex: opts.indexOf(correct),
+        category,
+        difficulty: q.difficulty,
+        prompt: decode(q.question),
+        options: opts,
+        answerIndex: opts.indexOf(correct),
       };
     });
 
@@ -142,13 +177,23 @@ Deno.serve(async (req) => {
     const translated = await translateBatch(norm, lovableKey);
 
     // 4) upsert cache
-    await supabase.from("trivia_cache").upsert({
-      category, difficulty, lang: "pt-PT", questions: translated, fetched_at: new Date().toISOString(),
-    }, { onConflict: "category,difficulty,lang" });
+    await supabase.from("trivia_cache").upsert(
+      {
+        category,
+        difficulty,
+        lang: "pt-PT",
+        questions: translated,
+        fetched_at: new Date().toISOString(),
+      },
+      { onConflict: "category,difficulty,lang" },
+    );
 
-    return new Response(JSON.stringify({ source: "fresh", questions: translated.slice(0, Number(count)) }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({ source: "fresh", questions: translated.slice(0, Number(count)) }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
+    );
   } catch (e) {
     console.error("trivia-import error", e);
     return new Response(JSON.stringify({ error: String(e), questions: [] }), {

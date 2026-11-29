@@ -21,13 +21,9 @@ export default defineConfig({
               // Charting — ~100 KB+ gzipped; only a few pages
               if (id.includes("recharts/")) return "vendor-recharts";
               // Supabase client — DB/auth layer
-              if (id.includes("@supabase/supabase-js/"))
-                return "vendor-supabase";
+              if (id.includes("@supabase/supabase-js/")) return "vendor-supabase";
               // Stripe — only needed on checkout/payment pages
-              if (
-                id.includes("@stripe/stripe-js/") ||
-                id.includes("@stripe/react-stripe-js/")
-              )
+              if (id.includes("@stripe/stripe-js/") || id.includes("@stripe/react-stripe-js/"))
                 return "vendor-stripe";
               // Drag-and-drop — only used in admin/interactive pages
               if (
