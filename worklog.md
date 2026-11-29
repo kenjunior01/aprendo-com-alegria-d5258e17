@@ -24,3 +24,20 @@ Pendente (comportamento idêntico, só tipagem/prettier/deps): ~133 ficheiros (~
 Durante a verificação pós-push (af480de), o sandbox restaurou um snapshot antigo do repo — o commit local e954f27 perdeu-se e a árvore voltou ao estado pré-lint. O push em si chegou intacto ao remoto (6/6 blobs verificados por SHA). O reset --hard inicial adotou as versões remotas dos ~130 ficheiros divergentes, mas o eslint saltou de 117 para 3138 problemas — prova de que as variantes locais eram as lint-zero (sessões de formatação/refactor que nunca chegaram ao remoto por excederem o limite por lote da API). Estado canónico restaurado no commit 3e6266d: variantes locais (de 10b3265, preservado na branch refactor-backup) + os 5 fixes de lint + worklog do remoto. tsc 0 · eslint 0 · build OK (13,7 s) re-verificados neste estado.
 
 Remoto (af480de): mantém-se funcionalmente íntegro — recebeu os 5 fixes de lint + worklog; as diferenças restantes local↔remoto são formatação/typing sem impacto comportamental (o remoto é o código em produção). Para paridade byte-a-byte completa: um git push nativo com PAT do utilizador (o local já contém o estado canónico) ou lotes API em sessões futuras.
+
+## Câmbio automático por região (2026-11-29)
+
+Pedido: "ver se a configuração automática de câmbio está ativa para que cada um, nas suas respectivas regiões, ao entrar na plataforma configure não só o conteúdo mas também o idioma e o câmbio". Auditoria: a camada de CONTEÚDO já era automática (detectRegion(): idioma do browser → fuso horário → PT; currículo/vocabulário/tutor IA/voz em 15+ sítios) e o câmbio B2B existia com taxas corretas (69 MT · 1000 Kz · 110 Esc · 6 R$ — conferidas vs. Wise/XE/ECB nov/2026). FALTAS corrigidas:
+
+1. Fallback automático: escolas/PlanificadorSemanal/MuralEstrelas/TorneiosKit/DiretorKit/DesafiosTurmas liam kidoz-pais mas nunca semeavam da deteção — quem entrava direto via /escolas via €/PT. Agora: paisInicialPag() (kidoz-pais → perfil → deteção) em todos os 6.
+2. Moedas em falta: ST (dobra 25 Db), GW (franco CFA 656, pegado ao €), ZA (rand 18,7) acrescentadas a FX_PAG e a todas as listas de país (PAISES_CALC/PLAN/MURAL/TORNEIO/PROPOSTA/DESAFIO/PAG + ZA na PAISES_HOME da landing).
+3. Planos família (B2C) só em €: novo componente FxNote ("≈ R 94/mês na sua moeda local (câmbio de referência · cobrança em €)") em premium.tsx, ParentPremiumCard, PremiumStatusPanel e PremiumUpsell — resolve após hidratação (sem mismatch SSR).
+4. Fonte única do câmbio: novo src/lib/fx.ts (módulo puro) — payments.ts re-exporta; proposal/planificador/mural/tournament/desafio/certificado/worksheet.functions deixam de ter tabelas duplicadas (z.enum 8 países, PAIS_NOME/MOEDA do fx.ts). Bug real apanhado em E2E: kidoz-pais=za crashava /escolas ("Cannot read properties of undefined (reading 'nome')") — 4.ª cópia da tabela sem as novas moedas.
+5. Signup sincroniza kidoz-pais com a região do perfil (comecar.tsx) — calculadoras abrem logo na moeda certa.
+6. fxEquiv() com multiplicação pela taxa corrigida em E2E (mostrava "R 5" em vez de "R 94" = 5 € × 18,7).
+
+Verificação: tsc 0 · eslint 0 · build OK; E2E ao vivo — /escolas com ZA: sem crash, 3 linhas de câmbio, "R 931" (49,80 € × 18,7); /premium com perfil ZA: "≈ R 94/mês"; home com chip 🇿🇦.
+
+Nota de infraestrutura: 2.º rollback de snapshot durante esta sessão — o commit local 8b03ca6 perdeu-se a meio do push (HEAD voltou a 0f81a97); os lotes 1-3 já estavam no remoto (72aa522 core, b331fb8 cartões premium, 1635a56 /premium); o estado local foi reconstruído re-aplicando os patches idênticos e re-verificado (tsc 0 · eslint 0 · build OK) antes dos lotes restantes.
+
+Roadmap (documentado, não bloqueante): (a) UI escrita continua PT para regiões EN (US/ZA/GB) — por design até existir i18n completo; voz já muda para en-US; (b) geolocalização por IP (CF-IPCountry do Cloudflare) como fallback extra ao fuso/idioma; (c) atualização automática das taxas (edge function com cache mensal) em vez de revisão trimestral manual.
