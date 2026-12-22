@@ -2032,6 +2032,8 @@ import { BOOST3_LESSONS } from "./curriculumBoost3";
 import { SENIOR_LESSONS } from "./curriculumSenior";
 import { SENIOR_BOOST_LESSONS } from "./curriculumSeniorBoost";
 import { REGIONAL_LESSONS } from "./curriculumRegional";
+// Lições para preencher buracos de conteúdo (Cidadania g4, Ciências g1, Inglês g4, EM g1)
+import { GAPS_LESSONS } from "./curriculumGaps";
 for (const s of SUBJECTS) {
   const extra = BOOST_LESSONS[s.id];
   if (extra?.length) s.lessons.push(...extra);
@@ -2051,6 +2053,10 @@ for (const s of SUBJECTS) {
   // região do perfil (cada criança só vê a do seu país).
   const regional = REGIONAL_LESSONS[s.id];
   if (regional?.length) s.lessons.push(...regional);
+  // Lições GAPS — preenchem buracos de conteúdo (Cidadania g4, Ciências g1,
+  // Inglês g4, EM g1) identificados na auditoria pré-lançamento.
+  const gaps = GAPS_LESSONS[s.id];
+  if (gaps?.length) s.lessons.push(...gaps);
 }
 
 export const getSubject = (id: string) => SUBJECTS.find((s) => s.id === id);

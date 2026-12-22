@@ -1,0 +1,37 @@
+name: CI — Kidoz
+
+# Executa lint, TypeScript, build de produção e testes em cada push e PR.
+# Garante que nada vai direto para produção sem passar por estas verificações.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: TypeScript (tsc --noEmit)
+        run: npx tsc --noEmit
+
+      - name: Build de produção (vite build)
+        run: npm run build
+
+      - name: Testes (vitest)
+        run: npm test
