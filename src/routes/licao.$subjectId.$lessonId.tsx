@@ -735,6 +735,8 @@ function LessonPage() {
                         key={`${posActive}-${i}`}
                         whileTap={{ scale: revealed ? 1 : 0.96 }}
                         disabled={revealed}
+                        role="radio"
+                        aria-checked={isSel}
                         aria-pressed={isSel}
                         onClick={() => {
                           setSelected(i);

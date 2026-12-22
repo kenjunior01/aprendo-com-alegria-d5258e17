@@ -18,6 +18,7 @@ import {
 import { loadProfile, type Profile } from "@/lib/storage";
 import { useAuth } from "@/hooks/useAuth";
 import { useSubscription } from "@/hooks/useSubscription";
+import { usePremiumAccess } from "@/hooks/usePremiumAccess";
 import { isPremiumActive } from "@/lib/premium";
 import {
   ArrowLeft,
@@ -256,6 +257,10 @@ function PremiumPage() {
   const [paypalMsg, setPaypalMsg] = useState<string | null>(null);
   const createPP = useServerFn(createPaypalOrder);
 
+  // Fonte de verdade do Premium: assinatura/trial na cloud via useSubscription,
+  // com fallback para o reflexo local (preenchido no sign-in pelo pull).
+  const premiumNow = usePremiumAccess(profile);
+
   useEffect(() => {
     const p = loadProfile();
     if (!p || !p.name) {
@@ -266,8 +271,6 @@ function PremiumPage() {
   }, [navigate]);
 
   if (!profile) return <KidLoader />;
-
-  const premiumNow = isActive || isPremiumActive(profile);
 
   const handleSubscribe = (priceId: string) => {
     if (!user) {

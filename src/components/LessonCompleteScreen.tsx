@@ -5,6 +5,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { MascotIcon } from "@/components/MascotIcon";
 import { StarRating } from "@/components/StarRating";
 import { XPCounter, CoinCounter } from "@/components/XPCounter";
@@ -18,6 +19,7 @@ import { haptic } from "@/lib/haptics";
 import { loadProfile } from "@/lib/storage";
 import { PremiumUpsell } from "@/components/PremiumUpsell";
 import { shareChallenge } from "@/lib/challengeShare";
+import { generateCertificate } from "@/lib/certificate.functions";
 import {
   Check,
   Coins,
@@ -31,6 +33,7 @@ import {
   Clock,
   Target,
   MessageCircle,
+  LoaderCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -110,6 +113,37 @@ export function LessonCompleteScreen({
     if (typeof window === "undefined") return "Um campeão";
     return loadProfile()?.name || "Um campeão";
   }, []);
+
+  // Certificado digital (PDF) — gera e faz download quando a criança completa a lição.
+  const fnGenerateCertificate = useServerFn(generateCertificate);
+  const [certGenerating, setCertGenerating] = useState(false);
+  const handleGenerateCertificate = async () => {
+    if (!mascotId) return;
+    setCertGenerating(true);
+    try {
+      const r = await fnGenerateCertificate({
+        data: {
+          childName,
+          grade: 1,
+        },
+      });
+      const bytes = Uint8Array.from(atob(r.pdfBase64), (c) => c.charCodeAt(0));
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = r.fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      haptic("celebrate");
+    } catch (err: unknown) {
+      console.error("Erro ao gerar certificado:", err instanceof Error ? err.message : String(err));
+    } finally {
+      setCertGenerating(false);
+    }
+  };
 
   // Staggered reveal: stats after 1s, achievements after 2s
   useEffect(() => {
@@ -461,6 +495,24 @@ export function LessonCompleteScreen({
               <RotateCcw className="mr-1.5 inline h-4 w-4" />
               Repetir
             </ChunkyButton>
+            <button
+              type="button"
+              onClick={handleGenerateCertificate}
+              disabled={certGenerating}
+              className="flex-1 flex items-center justify-center gap-2 rounded-2xl border-2 border-accent bg-accent/10 px-3 py-3 font-display text-base font-bold text-accent transition hover:bg-accent/20 active:scale-[0.98]"
+            >
+              {certGenerating ? (
+                <span className="flex items-center gap-1">
+                  <LoaderCircle className="h-4 w-4 animate-spin" />
+                  Gerando…
+                </span>
+              ) : (
+                <>
+                  <GraduationCap className="h-5 w-5" />
+                  Certificado 📜
+                </>
+              )}
+            </button>
           </div>
 
           {/* Desafiar um amigo (WhatsApp) — a pontuação viaja no link! */}

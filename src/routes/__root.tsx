@@ -7,6 +7,7 @@ import { InstallPrompt } from "@/components/InstallPrompt";
 import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { loadProfile } from "@/lib/storage";
+import { trackError, flushErrors } from "@/lib/errorTracking";
 import { Toaster } from "@/components/ui/sonner";
 import { installServerFnAuthInterceptor } from "@/integrations/supabase/serverFnAuth";
 import { registerServiceWorker } from "@/lib/registerSW";
@@ -193,9 +194,40 @@ function RootComponent() {
     registerServiceWorker();
     initOfflineGuard();
     void initNative();
-    // Modo leitura fácil (dislexia — A4 da auditoria): classe aplicada antes
-    // do primeiro paint de conteúdo para não haver "salto" de layout.
+    // Modo leitura fácil (dislexia — A4 da auditoria)
     document.documentElement.classList.toggle("easy-read", !!loadProfile()?.easyRead);
+
+    // ─── Error tracking global (P0 da auditoria: zero error tracking) ───
+    // Captura erros JS não tratados e promessas rejeitadas, armazena no
+    // dispositivo e tenta enviar ao servidor quando há conexão.
+    const sanitizeReason = (s: string) =>
+      s
+        .replace(/https?:\/\/[^\s]+/g, "[URL]")
+        .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[EMAIL]")
+        .slice(0, 300);
+    const onJsError = (event: ErrorEvent) => {
+      trackError(event.message ?? "Erro JS não tratado", "js");
+    };
+    const onUnhandledRejection = (event: PromiseRejectionEvent) => {
+      const reason = event.reason instanceof Error ? event.reason.message : String(event.reason);
+      trackError(`Promessa rejeitada: ${sanitizeReason(reason)}`, "unhandledrejection");
+    };
+    window.addEventListener("error", onJsError);
+    window.addEventListener("unhandledrejection", onUnhandledRejection);
+
+    // Tenta enviar erros armazenados quando a conexão volta
+    const onOnline = () => void flushErrors();
+    window.addEventListener("online", onOnline);
+
+    // Flush periódico a cada 30s
+    const timer = setInterval(() => void flushErrors(), 30_000);
+
+    return () => {
+      window.removeEventListener("error", onJsError);
+      window.removeEventListener("unhandledrejection", onUnhandledRejection);
+      window.removeEventListener("online", onOnline);
+      clearInterval(timer);
+    };
   }, []);
   return (
     <MotionConfig reducedMotion="user">
