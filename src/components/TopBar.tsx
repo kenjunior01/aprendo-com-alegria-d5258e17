@@ -3,8 +3,10 @@ import { Coins, Flame, Heart, Star } from "lucide-react";
 import { Mascot } from "./Mascot";
 import { SoundToggle } from "./SoundToggle";
 import { effectiveStreak, type Profile } from "@/lib/storage";
+import { useI18n } from "@/hooks/useI18n";
 
 export function TopBar({ profile }: { profile: Profile }) {
+  const { t } = useI18n();
   // Streak honesto — se falhou dias e o escudo não cobre, mostra 0 (não mentir à criança)
   const streak = effectiveStreak(profile);
   return (
@@ -25,9 +27,9 @@ export function TopBar({ profile }: { profile: Profile }) {
           </div>
           <div className="hidden sm:block">
             <p className="font-display text-base font-bold leading-none">
-              Olá, {profile.name || "amigo"}!
+              {t("olá")}, {profile.name || t("amigo")}!
             </p>
-            <p className="text-xs text-muted-foreground">Vamos aprender</p>
+            <p className="text-xs text-muted-foreground">{t("vamos_aprender")}</p>
           </div>
         </Link>
 
@@ -37,14 +39,14 @@ export function TopBar({ profile }: { profile: Profile }) {
             value={streak}
             color="text-streak"
             bg="bg-streak/10"
-            title="Sequência"
+            title={t("sequencia")}
           />
           <Stat
             icon={<Coins className="h-4 w-4" aria-hidden="true" />}
             value={profile.coins}
             color="text-coins"
             bg="bg-coins/10"
-            title="Abracadinhos"
+            title={t("abracadinhos")}
           />
           <Stat
             icon={<Star className="h-4 w-4 fill-current" aria-hidden="true" />}
@@ -58,7 +60,7 @@ export function TopBar({ profile }: { profile: Profile }) {
             value={profile.hearts}
             color="text-hearts"
             bg="bg-hearts/10"
-            title="Corações"
+            title={t("coracoes")}
           />
           <SoundToggle className="ml-1" />
         </div>

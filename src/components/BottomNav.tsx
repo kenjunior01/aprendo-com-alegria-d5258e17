@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { loadProfile } from "@/lib/storage";
 import { Mascot } from "./Mascot";
+import { useI18n } from "@/hooks/useI18n";
 
 /**
  * Mobile-first bottom navigation — Foco no que ensina
@@ -17,6 +18,7 @@ import { Mascot } from "./Mascot";
 export function BottomNav() {
   const location = useLocation();
   useAuth();
+  const { t } = useI18n();
   const path = location.pathname;
   const profile = typeof window !== "undefined" ? loadProfile() : null;
   const isParent = profile?.role === "parent";
@@ -31,13 +33,13 @@ export function BottomNav() {
 
   const items: NavItem[] = isParent
     ? [
-        { to: "/pais", label: "Painel", icon: BarChart3, match: (p) => p.startsWith("/pais") },
-        { to: "/perfil", label: "Perfil", icon: User, match: (p) => p.startsWith("/perfil") },
+        { to: "/pais", label: t("painel"), icon: BarChart3, match: (p) => p.startsWith("/pais") },
+        { to: "/perfil", label: t("perfil"), icon: User, match: (p) => p.startsWith("/perfil") },
       ]
     : [
         {
           to: "/app",
-          label: "Início",
+          label: t("home"),
           icon: MapIcon,
           match: (p) =>
             p === "/app" ||
@@ -47,23 +49,23 @@ export function BottomNav() {
         },
         {
           to: "/desafios",
-          label: "Desafios",
+          label: t("desafios"),
           icon: Swords,
           match: (p) => p.startsWith("/desafios"),
         },
         {
           to: "/amigo",
-          label: "O Meu Amigo",
+          label: t("meu_amigo"),
           mascot: true,
           match: (p) => p.startsWith("/amigo") || p.startsWith("/tutor"),
         },
         {
           to: "/conquistas",
-          label: "Prémios",
+          label: t("premios"),
           icon: Trophy,
           match: (p) => p.startsWith("/conquistas") || p.startsWith("/loja"),
         },
-        { to: "/perfil", label: "Eu", icon: User, match: (p) => p.startsWith("/perfil") },
+        { to: "/perfil", label: t("eu"), icon: User, match: (p) => p.startsWith("/perfil") },
       ];
 
   return (
