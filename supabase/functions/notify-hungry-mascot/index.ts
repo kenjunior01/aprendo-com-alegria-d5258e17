@@ -6,6 +6,16 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "
 const FCM_SERVER_KEY = Deno.env.get("FCM_SERVER_KEY") ?? "";
 
 serve(async (req) => {
+  // Só o servidor (tarefa agendada com a chave de serviço) pode disparar os
+  // avisos — nunca um visitante ou um utilizador com sessão.
+  const auth = req.headers.get("Authorization") ?? "";
+  if (!SUPABASE_SERVICE_ROLE_KEY || auth !== `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
   // 1. Find hungry mascots with push tokens
@@ -15,7 +25,10 @@ serve(async (req) => {
     .lt("hunger", 25)
     .not("push_token", "is", null);
 
-  if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500 });
+  if (error) {
+    console.error("notify-hungry-mascot query failed", error.message);
+    return new Response(JSON.stringify({ error: "Internal error" }), { status: 500 });
+  }
 
   const notifications = [];
 

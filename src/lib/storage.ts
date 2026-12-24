@@ -317,9 +317,8 @@ async function syncProfileToCloud(p: Profile) {
       owned_items: p.ownedItems,
       equipped_item: p.equippedItem,
       role: p.role,
-      parent_pin: p.parentPin ?? null,
-      daily_limit_min: p.dailyLimitMin ?? null,
-      bedtime_hour: p.bedtimeHour ?? null,
+      // PIN, limite diário e hora de dormir NÃO são enviados pelo cliente:
+      // só o encarregado ligado os altera, através do servidor.
       region: p.region ?? null,
       interests: p.interests ?? [],
       ...(extra as Record<string, unknown>),
@@ -389,7 +388,7 @@ export async function pullProfileFromCloud(): Promise<Profile | null> {
       isPremium: data.is_premium ?? false,
       role: (data.role as "child" | "parent") ?? "child",
       createdAt: data.created_at ?? new Date().toISOString(),
-      parentPin: (data as { parent_pin?: string | null }).parent_pin ?? null,
+      parentPin: null, // o PIN vive só no servidor e é verificado lá
       dailyLimitMin: (data as { daily_limit_min?: number | null }).daily_limit_min ?? null,
       bedtimeHour: (data as { bedtime_hour?: number | null }).bedtime_hour ?? null,
       region: (data as { region?: RegionCode | null }).region ?? null,
@@ -442,9 +441,10 @@ function mergeProfiles(local: Profile | null, cloud: Profile): Profile {
     isPremium: cloud.isPremium,
     role: cloud.role || local.role,
     // Parental controls: cloud is source of truth (set by parent on any device)
-    parentPin: cloud.parentPin ?? local.parentPin ?? null,
-    dailyLimitMin: cloud.dailyLimitMin ?? local.dailyLimitMin ?? null,
-    bedtimeHour: cloud.bedtimeHour ?? local.bedtimeHour ?? null,
+    // O PIN nunca fica guardado no dispositivo; os limites são os da cloud.
+    parentPin: null,
+    dailyLimitMin: cloud.dailyLimitMin ?? null,
+    bedtimeHour: cloud.bedtimeHour ?? null,
     region: cloud.region ?? local.region ?? null,
     interests: (cloud.interests?.length ? cloud.interests : local.interests) ?? [],
     hunger: cloud.hunger,

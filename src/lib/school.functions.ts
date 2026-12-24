@@ -135,15 +135,18 @@ export const joinClassByCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ code: z.string().min(4).max(12) }).parse)
   .handler(async ({ context, data }) => {
-    const { supabase, userId } = context;
-    const { data: cls } = await supabase
+    const { userId } = context;
+    // A entrada numa turma só acontece aqui, depois de o código de convite
+    // ser validado — o cliente não consegue inscrever-se diretamente.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: cls } = await supabaseAdmin
       .from("classes")
       .select("id, name")
       .eq("invite_code", data.code.trim().toLowerCase())
       .maybeSingle();
     if (!cls) return { ok: false as const, error: "Código inválido." };
     const c = cls as unknown as { id: string; name: string };
-    const { error } = await supabase
+    const { error } = await supabaseAdmin
       .from("class_members")
       .insert({ class_id: c.id, student_id: userId });
     if (error && !error.message.includes("duplicate"))

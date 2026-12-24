@@ -73,7 +73,6 @@ export function UsageGuard() {
   if (showGate) {
     return (
       <ParentGate
-        expectedPin={profile.parentPin ?? null}
         onPass={() => {
           setOverrideUntil(Date.now() + 15 * 60_000);
           setShowGate(false);

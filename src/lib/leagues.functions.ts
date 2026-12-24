@@ -62,11 +62,12 @@ const childInputSchema = z.object({
 
 // ---- helpers ---------------------------------------------------------------
 
+// Código de convite imprevisível (CSPRNG) — 10 caracteres sem ambíguos.
 function randCode() {
-  return Array.from(
-    { length: 6 },
-    () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 31)],
-  ).join("");
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(10);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
 }
 
 // Bot scoring model — challenging but never impossible.

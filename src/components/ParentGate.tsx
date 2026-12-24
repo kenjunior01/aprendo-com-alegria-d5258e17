@@ -1,26 +1,51 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
 import { ChunkyButton } from "./ChunkyButton";
+import { supabase } from "@/integrations/supabase/client";
+import { getParentPinStatus, verifyParentPin } from "@/lib/parent.functions";
 
 /**
  * Parent-only gate. Verifies via PIN if set, otherwise via a math challenge
  * (multiplication that a young child wouldn't solve quickly), as recommended
  * by the design proposal.
  *
+ * The PIN is never sent to the browser: the server only says whether the
+ * signed-in account has one, and checks each attempt itself.
+ *
  * Accessibility: role="dialog", aria-modal, focus trap, Escape to cancel.
  */
-export function ParentGate({
-  expectedPin,
-  onPass,
-  onCancel,
-}: {
-  expectedPin?: string | null;
-  onPass: () => void;
-  onCancel?: () => void;
-}) {
+export function ParentGate({ onPass, onCancel }: { onPass: () => void; onCancel?: () => void }) {
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // null = ainda a perguntar ao servidor se esta conta tem PIN
+  const [hasPin, setHasPin] = useState<boolean | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const fetchStatus = useServerFn(getParentPinStatus);
+  const checkPin = useServerFn(verifyParentPin);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!data.session) {
+          if (!cancelled) setHasPin(false);
+          return;
+        }
+        const r = await fetchStatus();
+        if (!cancelled) setHasPin(r.hasPin);
+      } catch {
+        if (!cancelled) setLoadFailed(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchStatus]);
+
   const overlayRef = useRef<HTMLDivElement>(null);
 
   // Stable math challenge per mount: 2-digit × 1-digit
@@ -33,12 +58,23 @@ export function ParentGate({
 
   useEffect(() => setError(null), [pin, mathInput]);
 
-  const verify = () => {
-    if (expectedPin && expectedPin.length >= 4) {
-      if (pin === expectedPin) {
-        onPass();
-      } else {
-        setError("PIN incorreto. Tenta de novo.");
+
+  const verify = async () => {
+    if (hasPin === null || checking) return;
+    if (hasPin) {
+      if (pin.length !== 4) {
+        setError("O PIN tem 4 dígitos.");
+        return;
+      }
+      setChecking(true);
+      try {
+        const r = await checkPin({ data: { pin } });
+        if (r.ok) onPass();
+        else setError("PIN incorreto. Tenta de novo.");
+      } catch {
+        setError("Não foi possível verificar o PIN. Tenta de novo.");
+      } finally {
+        setChecking(false);
       }
       return;
     }
@@ -124,7 +160,13 @@ export function ParentGate({
           </div>
         </div>
 
-        {expectedPin && expectedPin.length >= 4 ? (
+        {loadFailed ? (
+          <p role="alert" className="mt-6 text-center text-sm text-destructive">
+            Não foi possível verificar esta área. Verifica a ligação e tenta de novo.
+          </p>
+        ) : hasPin === null ? (
+          <p className="mt-6 text-center text-sm text-muted-foreground">A verificar…</p>
+        ) : hasPin ? (
           <div className="mt-6">
             <label htmlFor={pinInputId} className="font-display text-sm">
               Introduz o PIN de 4 dígitos
@@ -136,7 +178,7 @@ export function ParentGate({
               maxLength={4}
               value={pin}
               onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-              onKeyDown={(e) => e.key === "Enter" && verify()}
+              onKeyDown={(e) => e.key === "Enter" && void verify()}
               aria-invalid={error ? "true" : undefined}
               aria-errormessage={error ? errorId : undefined}
               className="mt-2 w-full rounded-2xl border-2 border-border bg-background px-4 py-4 text-center font-mono text-3xl tracking-[0.6em] outline-none focus:border-primary"
@@ -154,7 +196,7 @@ export function ParentGate({
               inputMode="numeric"
               value={mathInput}
               onChange={(e) => setMathInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && verify()}
+              onKeyDown={(e) => e.key === "Enter" && void verify()}
               aria-invalid={error ? "true" : undefined}
               aria-errormessage={error ? errorId : undefined}
               className="mt-2 w-full rounded-2xl border-2 border-border bg-background px-4 py-4 text-center font-display text-2xl outline-none focus:border-primary"
@@ -180,13 +222,17 @@ export function ParentGate({
               Cancelar
             </ChunkyButton>
           )}
-          <ChunkyButton onClick={verify} className="flex-1">
-            Entrar
+          <ChunkyButton
+            onClick={() => void verify()}
+            disabled={hasPin === null || checking}
+            className="flex-1"
+          >
+            {checking ? "A verificar…" : "Entrar"}
           </ChunkyButton>
         </div>
 
         <p className="mt-4 text-center text-[11px] text-muted-foreground">
-          {expectedPin
+          {hasPin
             ? "Esqueceste o PIN? Termina sessão e entra de novo como encarregado."
             : "Define um PIN no painel para acesso mais rápido."}
         </p>

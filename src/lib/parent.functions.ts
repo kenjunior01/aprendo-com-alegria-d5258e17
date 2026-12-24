@@ -388,38 +388,57 @@ async function getRecommendationForChild(
   return fallback();
 }
 
+// Códigos de convite imprevisíveis (CSPRNG), sem caracteres ambíguos.
+function secureCode(len: number): string {
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(len);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+}
+
+const MAX_MANAGED_CHILDREN = 6;
+
 export const createParentInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabase, userId } = context;
-    const code = Math.random().toString(36).slice(2, 8).toUpperCase();
-    const { data, error } = await supabase
+    const { userId } = context;
+    // As ligações só são criadas pelo servidor (sem escrita direta do cliente):
+    // nasce sempre pendente e sem criança associada.
+    const { data, error } = await supabaseAdmin
       .from("parent_links")
-      .insert({ parent_id: userId, invite_code: code, status: "pending" })
-      .select()
+      .insert({ parent_id: userId, invite_code: secureCode(8), status: "pending" })
+      .select("invite_code")
       .single();
-    if (error) throw error;
+    if (error) throw new Error("Não foi possível criar o convite.");
     return { invite_code: data.invite_code };
   });
 
 export const acceptParentInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { code: string }) => d)
+  .inputValidator((d: unknown) => z.object({ code: z.string().trim().min(4).max(16) }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
+    const { userId } = context;
     const code = data.code.trim().toUpperCase();
-    const { data: link } = await supabase
+    // Só quem tem o código de convite se liga — e apenas como a criança da
+    // própria sessão. A ligação é aceite pelo servidor, nunca pelo cliente.
+    const { data: link } = await supabaseAdmin
       .from("parent_links")
-      .select("id, parent_id, status")
+      .select("id, parent_id, status, child_id")
       .eq("invite_code", code)
       .maybeSingle();
     if (!link) return { ok: false, reason: "not_found" as const };
-    if (link.status === "accepted") return { ok: false, reason: "already_used" as const };
-    const { error } = await supabase
+    if (link.status !== "pending" || link.child_id)
+      return { ok: false, reason: "already_used" as const };
+    if (link.parent_id === userId) return { ok: false, reason: "error" as const };
+    const { data: updated, error } = await supabaseAdmin
       .from("parent_links")
       .update({ child_id: userId, status: "accepted", accepted_at: new Date().toISOString() })
-      .eq("id", link.id);
+      .eq("id", link.id)
+      .eq("status", "pending")
+      .is("child_id", null)
+      .select("id");
     if (error) return { ok: false, reason: "error" as const };
+    if (!updated || updated.length === 0) return { ok: false, reason: "already_used" as const };
     return { ok: true as const };
   });
 
@@ -479,6 +498,21 @@ export const createChildProfile = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const parentId = context.userId;
 
+    // Perfis geridos não podem criar outros perfis, e cada conta gere no
+    // máximo MAX_MANAGED_CHILDREN crianças (evita criação de contas em massa).
+    const callerEmail = String((context.claims as { email?: string } | null)?.email ?? "");
+    if (callerEmail.endsWith("@alegria.local")) {
+      throw new Error("Esta conta não pode criar perfis de criança.");
+    }
+    const { count: managedCount } = await supabaseAdmin
+      .from("parent_links")
+      .select("id", { count: "exact", head: true })
+      .eq("parent_id", parentId)
+      .eq("status", "accepted");
+    if ((managedCount ?? 0) >= MAX_MANAGED_CHILDREN) {
+      throw new Error(`Já tem o máximo de ${MAX_MANAGED_CHILDREN} perfis de criança.`);
+    }
+
     // Email sintético único — não é usado para login
     const synthEmail = `child+${parentId.slice(0, 8)}-${Date.now().toString(36)}@alegria.local`;
     const synthPassword = crypto.randomUUID() + crypto.randomUUID();
@@ -506,7 +540,7 @@ export const createChildProfile = createServerFn({ method: "POST" })
       .eq("id", childId);
 
     // Liga ao pai imediatamente
-    const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+    const code = secureCode(8);
     await supabaseAdmin.from("parent_links").insert({
       parent_id: parentId,
       child_id: childId,
@@ -544,21 +578,38 @@ async function assertLinked(parentId: string, childId: string): Promise<boolean>
   return !!data;
 }
 
+// O PIN nunca sai do servidor: fica guardado como hash numa tabela sem acesso
+// do cliente e é sempre verificado aqui.
+async function hashPin(userId: string, pin: string): Promise<string> {
+  const bytes = new TextEncoder().encode(`${userId}:${pin}`);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function userHasPin(userId: string): Promise<boolean> {
+  const { data } = await supabaseAdmin
+    .from("parental_pins")
+    .select("user_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+  return !!data;
+}
+
 export const getChildControls = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { childId: string }) => z.object({ childId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { userId } = context;
     if (!(await assertLinked(userId, data.childId))) {
-      return { parentPin: null, dailyLimitMin: null, bedtimeHour: null } as const;
+      return { hasPin: false, dailyLimitMin: null, bedtimeHour: null } as const;
     }
     const { data: row } = await supabaseAdmin
       .from("profiles")
-      .select("parent_pin, daily_limit_min, bedtime_hour")
+      .select("daily_limit_min, bedtime_hour")
       .eq("id", data.childId)
       .maybeSingle();
     return {
-      parentPin: (row?.parent_pin as string | null) ?? null,
+      hasPin: await userHasPin(data.childId),
       dailyLimitMin: (row?.daily_limit_min as number | null) ?? null,
       bedtimeHour: (row?.bedtime_hour as number | null) ?? null,
     };
@@ -572,15 +623,46 @@ export const setChildControls = createServerFn({ method: "POST" })
     if (!(await assertLinked(userId, data.childId))) {
       return { ok: false as const, reason: "not_linked" as const };
     }
-    const patch: {
-      parent_pin?: string | null;
-      daily_limit_min?: number | null;
-      bedtime_hour?: number | null;
-    } = {};
-    if (data.parentPin !== undefined) patch.parent_pin = data.parentPin;
+    const patch: { daily_limit_min?: number | null; bedtime_hour?: number | null } = {};
     if (data.dailyLimitMin !== undefined) patch.daily_limit_min = data.dailyLimitMin;
     if (data.bedtimeHour !== undefined) patch.bedtime_hour = data.bedtimeHour;
-    const { error } = await supabaseAdmin.from("profiles").update(patch).eq("id", data.childId);
-    if (error) return { ok: false as const, reason: "error" as const };
+    if (Object.keys(patch).length > 0) {
+      const { error } = await supabaseAdmin.from("profiles").update(patch).eq("id", data.childId);
+      if (error) return { ok: false as const, reason: "error" as const };
+    }
+    // parentPin: undefined = manter, null = remover, "1234" = definir.
+    if (data.parentPin === null) {
+      const { error } = await supabaseAdmin
+        .from("parental_pins")
+        .delete()
+        .eq("user_id", data.childId);
+      if (error) return { ok: false as const, reason: "error" as const };
+    } else if (typeof data.parentPin === "string") {
+      const { error } = await supabaseAdmin.from("parental_pins").upsert({
+        user_id: data.childId,
+        pin_hash: await hashPin(data.childId, data.parentPin),
+        updated_at: new Date().toISOString(),
+      });
+      if (error) return { ok: false as const, reason: "error" as const };
+    }
     return { ok: true as const };
+  });
+
+// Diz apenas SE a conta em sessão tem PIN — nunca devolve o PIN.
+export const getParentPinStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => ({ hasPin: await userHasPin(context.userId) }));
+
+// Verifica no servidor o PIN da conta em sessão.
+export const verifyParentPin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ pin: z.string().regex(/^[0-9]{4}$/) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: row } = await supabaseAdmin
+      .from("parental_pins")
+      .select("pin_hash")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    if (!row) return { ok: false as const };
+    return { ok: row.pin_hash === (await hashPin(context.userId, data.pin)) };
   });

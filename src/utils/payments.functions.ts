@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { type StripeEnv, createStripeClient } from "@/lib/stripe.server";
 
 export const createCheckoutSession = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator(
     (data: {
       priceId: string;
@@ -16,8 +17,11 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       return data;
     },
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const stripe = createStripeClient(data.environment);
+    // O Premium é sempre atribuído à conta em sessão — nunca a um id enviado
+    // pelo cliente.
+    const userId = context.userId;
 
     const prices = await stripe.prices.list({ lookup_keys: [data.priceId] });
     if (!prices.data.length) throw new Error("Price not found");
@@ -35,10 +39,8 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       // Necessário para automatic_tax funcionar com Checkout
       customer_update: data.customerEmail ? undefined : { address: "auto", name: "auto" },
       ...(data.customerEmail && { customer_email: data.customerEmail }),
-      ...(data.userId && {
-        metadata: { userId: data.userId },
-        ...(isRecurring && { subscription_data: { metadata: { userId: data.userId } } }),
-      }),
+      metadata: { userId },
+      ...(isRecurring && { subscription_data: { metadata: { userId } } }),
     });
 
     return session.client_secret;

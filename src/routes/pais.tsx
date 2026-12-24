@@ -309,7 +309,6 @@ function ParentDashboard() {
   if (!unlocked) {
     return (
       <ParentGate
-        expectedPin={profile.parentPin ?? null}
         onPass={() => {
           if (typeof window !== "undefined") sessionStorage.setItem(GATE_KEY, String(Date.now()));
           setUnlocked(true);
@@ -1243,6 +1242,7 @@ function EasyReadCard() {
 
 function ChildControlsCard({ childId, childName }: { childId: string; childName: string }) {
   const [pin, setPin] = useState("");
+  const [hasPin, setHasPin] = useState(false);
   const [limit, setLimit] = useState<number | "">("");
   const [bedtime, setBedtime] = useState<number | "">("");
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
@@ -1256,7 +1256,8 @@ function ChildControlsCard({ childId, childName }: { childId: string; childName:
     void getChildControls({ data: { childId } })
       .then((c) => {
         if (cancelled) return;
-        setPin(c.parentPin ?? "");
+        setPin("");
+        setHasPin(c.hasPin);
         setLimit(c.dailyLimitMin ?? "");
         setBedtime(c.bedtimeHour ?? "");
         setLoaded(true);
@@ -1273,13 +1274,31 @@ function ChildControlsCard({ childId, childName }: { childId: string; childName:
     const r = await setChildControls({
       data: {
         childId,
-        parentPin: pin.length === 4 ? pin : null,
+        // Campo vazio = manter o PIN atual; 4 dígitos = definir um novo.
+        parentPin: pin.length === 4 ? pin : undefined,
         dailyLimitMin: typeof limit === "number" && limit > 0 ? limit : null,
         bedtimeHour: typeof bedtime === "number" ? bedtime : null,
       },
     });
     setSaving(false);
+    if (r.ok && pin.length === 4) {
+      setHasPin(true);
+      setPin("");
+    }
     setSavedMsg(r.ok ? "✅ Sincronizado em todos os dispositivos" : "❌ Não foi possível guardar");
+    setTimeout(() => setSavedMsg(null), 3000);
+  };
+
+  const removePin = async () => {
+    setSaving(true);
+    setSavedMsg(null);
+    const r = await setChildControls({ data: { childId, parentPin: null } });
+    setSaving(false);
+    if (r.ok) {
+      setHasPin(false);
+      setPin("");
+    }
+    setSavedMsg(r.ok ? "✅ PIN removido" : "❌ Não foi possível remover o PIN");
     setTimeout(() => setSavedMsg(null), 3000);
   };
 
@@ -1310,9 +1329,22 @@ function ChildControlsCard({ childId, childName }: { childId: string; childName:
             value={pin}
             disabled={!loaded}
             onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-            placeholder="Sem PIN"
+            placeholder={hasPin ? "••••" : "Sem PIN"}
             className="mt-2 w-full rounded-xl border-2 border-border bg-card px-3 py-3 text-center font-mono text-xl tracking-[0.4em] outline-none focus:border-primary disabled:opacity-50"
           />
+          <span className="mt-1 block text-xs text-muted-foreground">
+            {hasPin ? "PIN definido. Escreve um novo para o alterar." : "Ainda sem PIN."}
+          </span>
+          {hasPin && (
+            <button
+              type="button"
+              onClick={removePin}
+              disabled={!loaded || saving}
+              className="mt-1 text-xs font-semibold text-destructive underline disabled:opacity-50"
+            >
+              Remover PIN
+            </button>
+          )}
         </label>
 
         <label className="block">
@@ -1398,7 +1430,6 @@ function AccountDangerZone() {
   if (showGate) {
     return (
       <ParentGate
-        expectedPin={null}
         onPass={() => {
           setShowGate(false);
           setShowConfirm(true);
