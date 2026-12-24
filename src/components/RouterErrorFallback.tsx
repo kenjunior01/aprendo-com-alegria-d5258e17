@@ -1,7 +1,8 @@
 // Ecrã de erro por omissão do router — separado de router.tsx p/ react-refresh
 import { useRouter } from "@tanstack/react-router";
 
-export function RouterErrorFallback({ error, reset }: { error: Error; reset: () => void }) {
+export function RouterErrorFallback({ error, reset }: { error: unknown; reset: () => void }) {
+  const message = error instanceof Error ? error.message : "";
   const router = useRouter();
 
   return (
@@ -28,9 +29,9 @@ export function RouterErrorFallback({ error, reset }: { error: Error; reset: () 
         <p className="mt-2 text-sm text-muted-foreground">
           Ocorreu um erro inesperado. Tenta novamente.
         </p>
-        {import.meta.env.DEV && error.message && (
+        {import.meta.env.DEV && message && (
           <pre className="mt-4 max-h-40 overflow-auto rounded-md bg-muted p-3 text-left font-mono text-xs text-destructive">
-            {error.message}
+            {message}
           </pre>
         )}
         <div className="mt-6 flex items-center justify-center gap-3">

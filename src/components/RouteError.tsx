@@ -6,11 +6,10 @@ import { ChunkyButton } from "./ChunkyButton";
  * Fallback error component for TanStack Router errorComponent.
  * Renders a Portuguese-friendly message with a reload button.
  */
-export function RouteError({ error }: { error?: Error }) {
+export function RouteError({ error }: { error?: unknown }) {
+  const message = error instanceof Error ? error.message : "";
   const isNetwork =
-    error?.message?.includes("fetch") ||
-    error?.message?.includes("network") ||
-    error?.message?.includes("Failed to fetch");
+    message.includes("fetch") || message.includes("network") || message.includes("Failed to fetch");
 
   return (
     <main
@@ -31,9 +30,9 @@ export function RouteError({ error }: { error?: Error }) {
             ? "Verifica a tua ligação e tenta de novo."
             : "Ocorreu um erro inesperado. Tenta recarregar a página."}
         </p>
-        {error && !isNetwork && process.env.NODE_ENV === "development" && (
+        {message && !isNetwork && process.env.NODE_ENV === "development" && (
           <pre className="mt-3 max-h-32 overflow-auto rounded-xl bg-muted p-3 text-left text-xs text-muted-foreground">
-            {error.message}
+            {message}
           </pre>
         )}
         <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
