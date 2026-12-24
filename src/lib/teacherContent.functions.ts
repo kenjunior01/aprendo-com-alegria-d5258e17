@@ -360,7 +360,9 @@ export const startSchoolTrial = createServerFn({ method: "POST" })
     }
 
     const until = new Date(Date.now() + TRIAL_ESCOLA_DIAS * 86_400_000).toISOString();
-    const { error } = await supabase
+    // trial_until é do servidor: o cliente não o consegue alterar no seu perfil.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
       .from("profiles")
       .update({ trial_until: until, role: "teacher" })
       .eq("id", userId);
@@ -401,7 +403,8 @@ export const startPremiumTrial = createServerFn({ method: "POST" })
       };
     }
     const until = new Date(Date.now() + TRIAL_FAMILIA_DIAS * 86_400_000).toISOString();
-    const { error } = await supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
       .from("profiles")
       .update({ trial_until: until })
       .eq("id", userId);

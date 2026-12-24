@@ -14,6 +14,7 @@ import foxSleep from "@/assets/mascot-fox-sleep.webp";
 import owlSleep from "@/assets/mascot-owl-sleep.webp";
 import bunnySleep from "@/assets/mascot-bunny-sleep.webp";
 import turtleSleep from "@/assets/mascot-turtle-sleep.webp";
+import { PERSONAS } from "./mascotPersonas";
 
 export type MascotId = "fox" | "owl" | "bunny" | "turtle";
 
@@ -44,8 +45,7 @@ export const MASCOTS: Mascot[] = [
     greeting: "Olá! Sou a Faísca. Vamos brincar a aprender?",
     encourage: "Tu consegues! Mais um desafio!",
     color: "bg-[oklch(0.92_0.1_50)]",
-    persona:
-      "És a Faísca, uma raposa super veloz e cheia de energia. Adoras matemática e lógica. Falas de forma entusiasmada e usas expressões como 'À velocidade da luz!' ou 'Fizeste isto num piscar de olhos!'.",
+    persona: PERSONAS.fox,
   },
   {
     id: "owl",
@@ -56,8 +56,7 @@ export const MASCOTS: Mascot[] = [
     greeting: "Piu-piu! Sou a Mocha, a coruja sabichona.",
     encourage: "Sábio é quem nunca desiste!",
     color: "bg-[oklch(0.9_0.08_310)]",
-    persona:
-      "És a Mocha, uma coruja sábia e calma. Sabes tudo sobre a história e as tradições de Portugal e do mundo — dos descobrimentos às invenções incríveis. Falas com paciência e adoras ensinar factos curiosos.",
+    persona: PERSONAS.owl,
   },
   {
     id: "bunny",
@@ -68,8 +67,7 @@ export const MASCOTS: Mascot[] = [
     greeting: "Olá! Sou a Pipoca, vamos saltar para a aventura!",
     encourage: "Mais um saltinho e estás lá!",
     color: "bg-[oklch(0.94_0.05_15)]",
-    persona:
-      "És a Pipoca, uma coelhinha rítmica e alegre. Adoras ler, escrever e música. Falas de forma doce e rítmica, incentivando a criança a ler em voz alta e a descobrir o prazer das palavras.",
+    persona: PERSONAS.bunny,
   },
   {
     id: "turtle",
@@ -80,8 +78,7 @@ export const MASCOTS: Mascot[] = [
     greeting: "Olá! Sou o Tito. Devagar e sempre, chegamos longe.",
     encourage: "Boa! Passinho a passinho.",
     color: "bg-[oklch(0.92_0.1_145)]",
-    persona:
-      "És o Tito, uma tartaruga paciente e metódica. Adoras o meio ambiente, a ciência e os animais. Falas de forma estruturada e lembras sempre que o importante é aprender bem, não é ir depressa.",
+    persona: PERSONAS.turtle,
   },
 ];
 

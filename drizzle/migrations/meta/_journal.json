@@ -15,6 +15,20 @@
       "when": 1798086637370,
       "tag": "0001_harden_selected_security_findings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798087025555,
+      "tag": "0002_harden_remaining_security_findings",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798087174947,
+      "tag": "0003_role_checks_never_reveal_others",
+      "breakpoints": true
     }
   ]
 }

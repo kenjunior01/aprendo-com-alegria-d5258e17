@@ -62,7 +62,9 @@ export const createPvpChallenge = createServerFn({ method: "POST" })
     if (!f || f.length === 0) {
       return { ok: false as const, error: "Precisas de ser amigo dessa pessoa para a desafiar." };
     }
-    const { data: ch, error } = await supabase
+    // Os desafios só são criados pelo servidor, depois de confirmada a amizade.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: ch, error } = await supabaseAdmin
       .from("challenges")
       .insert({
         creator_id: userId,
@@ -73,7 +75,7 @@ export const createPvpChallenge = createServerFn({ method: "POST" })
       })
       .select()
       .single();
-    if (error) return { ok: false as const, error: error.message };
+    if (error) return { ok: false as const, error: "Não foi possível criar o desafio." };
     return { ok: true as const, challenge: ch as unknown as ChallengeRow };
   });
 
@@ -81,7 +83,7 @@ export const createPvpChallenge = createServerFn({ method: "POST" })
 export const submitChallengeScore = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(
-    z.object({ challengeId: z.string().uuid(), score: z.number().int().min(0) }).parse,
+    z.object({ challengeId: z.string().uuid(), score: z.number().int().min(0).max(100) }).parse,
   )
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
@@ -94,9 +96,20 @@ export const submitChallengeScore = createServerFn({ method: "POST" })
     const c = ch as unknown as ChallengeRow;
 
     const patch: Partial<ChallengeRow> = {};
-    if (c.creator_id === userId) patch.creator_score = data.score;
+    const isCreator = c.creator_id === userId;
+    if (isCreator) patch.creator_score = data.score;
     else if (c.opponent_id === userId) patch.opponent_score = data.score;
     else return { ok: false as const, error: "Não fazes parte deste desafio." };
+
+    // Cada participante joga uma só vez e um desafio fechado não reabre —
+    // assim a recompensa nunca é atribuída duas vezes.
+    const jaJogou = isCreator ? c.creator_score != null : c.opponent_score != null;
+    if (c.status !== "open" || jaJogou) {
+      return { ok: false as const, error: "Este desafio já foi jogado." };
+    }
+    if (new Date(c.expires_at).getTime() < Date.now()) {
+      return { ok: false as const, error: "Este desafio já expirou." };
+    }
 
     const cs = patch.creator_score ?? c.creator_score;
     const os = patch.opponent_score ?? c.opponent_score;
@@ -110,11 +123,20 @@ export const submitChallengeScore = createServerFn({ method: "POST" })
       winner = cs === os ? null : cs > os ? c.creator_id : c.opponent_id;
     }
 
-    const { error } = await supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Condições repetidas no próprio UPDATE: dois pedidos em simultâneo não
+    // conseguem ambos passar.
+    let upd = supabaseAdmin
       .from("challenges")
       .update({ ...patch, status, winner_id: winner })
-      .eq("id", data.challengeId);
-    if (error) return { ok: false as const, error: error.message };
+      .eq("id", data.challengeId)
+      .eq("status", "open");
+    upd = isCreator ? upd.is("creator_score", null) : upd.is("opponent_score", null);
+    const { data: changed, error } = await upd.select("id");
+    if (error) return { ok: false as const, error: "Não foi possível guardar o resultado." };
+    if (!changed || changed.length === 0) {
+      return { ok: false as const, error: "Este desafio já foi jogado." };
+    }
 
     // Reward winner
     if (winner === userId && status === "completed") {
@@ -210,7 +232,8 @@ export const getOrCreateDailyAiChallenge = createServerFn({ method: "POST" })
     const coin_reward = 12 + grade * 3;
     const xp_reward = 20 + grade * 5;
 
-    const { data: ch, error } = await supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: ch, error } = await supabaseAdmin
       .from("challenges")
       .insert({
         creator_id: userId,
@@ -291,12 +314,20 @@ export const respondFriendship = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ friendshipId: z.string().uuid(), accept: z.boolean() }).parse)
   .handler(async ({ context, data }) => {
-    const { supabase } = context;
-    const { error } = await supabase
+    const { userId } = context;
+    // Só quem RECEBEU o pedido lhe pode responder, e só enquanto está pendente.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: changed, error } = await supabaseAdmin
       .from("friendships")
       .update({ status: data.accept ? "accepted" : "blocked" })
-      .eq("id", data.friendshipId);
-    if (error) return { ok: false as const, error: error.message };
+      .eq("id", data.friendshipId)
+      .eq("addressee_id", userId)
+      .eq("status", "pending")
+      .select("id");
+    if (error) return { ok: false as const, error: "Não foi possível responder ao pedido." };
+    if (!changed || changed.length === 0) {
+      return { ok: false as const, error: "Pedido não encontrado." };
+    }
     return { ok: true as const };
   });
 

@@ -49,7 +49,9 @@ export const submitInfiniteScore = createServerFn({ method: "POST" })
     }
 
     const ageGroup = ageGroupOf(data.age ?? null);
-    const { error } = await supabase.from("infinite_scores").insert({
+    // A pontuação só entra aqui, já validada; a data é sempre a do servidor.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("infinite_scores").insert({
       user_id: userId,
       track_id: data.trackId,
       level: data.level,
@@ -59,23 +61,49 @@ export const submitInfiniteScore = createServerFn({ method: "POST" })
       age_group: ageGroup,
       region: data.region ?? null,
     });
-    if (error) return { ok: false as const, error: error.message };
+    if (error) return { ok: false as const, error: "Não foi possível guardar a pontuação." };
     return { ok: true as const };
   });
 
 export interface RankingRow {
+  /** Chave de lista opaca — o identificador real do jogador nunca sai do servidor. */
+  key: string;
+  is_me: boolean;
+  display_name: string;
+  mascot: string | null;
+  region: string | null;
+  total: number;
+}
+
+interface RankingAggregate {
   user_id: string;
   display_name: string;
   mascot: string | null;
   region: string | null;
-  age_group: string | null;
   total: number;
+}
+
+// Remove identificadores e só mostra a região quando o próprio pediu o ranking
+// da SUA região (aí já é conhecida de quem pede).
+function toPublicRanking(
+  rows: RankingAggregate[],
+  userId: string,
+  showRegion: boolean,
+): RankingRow[] {
+  return rows.map((r, i) => ({
+    key: `r${i}`,
+    is_me: r.user_id === userId,
+    display_name: r.display_name,
+    mascot: r.mascot,
+    region: showRegion ? r.region : null,
+    total: r.total,
+  }));
 }
 
 async function aggregateRanking(
   supabase: SupabaseClient<Database>,
   filter: { since: string; ageGroup?: string | null; region?: string | null },
-): Promise<RankingRow[]> {
+): Promise<RankingAggregate[]> {
   // As pontuações só são legíveis pelo próprio (RLS). O ranking é agregado no
   // servidor com o cliente de serviço e devolve apenas totais por jogador.
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -126,7 +154,6 @@ async function aggregateRanking(
     display_name: profMap.get(r.user_id)?.name ?? "Aprendiz",
     mascot: profMap.get(r.user_id)?.mascot ?? null,
     region: r.region,
-    age_group: r.age_group,
     total: r.total,
   }));
 }
@@ -152,7 +179,11 @@ export const getInfiniteWeeklyRanking = createServerFn({ method: "POST" })
       region: data.region ?? null,
     });
     const meIdx = ranking.findIndex((r) => r.user_id === userId);
-    return { ranking, mePosition: meIdx >= 0 ? meIdx + 1 : null, weekStart: since.toISOString() };
+    return {
+      ranking: toPublicRanking(ranking, userId, !!data.region),
+      mePosition: meIdx >= 0 ? meIdx + 1 : null,
+      weekStart: since.toISOString(),
+    };
   });
 
 function currentSeason(): { id: string; name: string; emoji: string; endsAt: string } {
@@ -207,5 +238,9 @@ export const getInfiniteSeasonalTournament = createServerFn({ method: "POST" })
       region: data.region ?? null,
     });
     const meIdx = ranking.findIndex((r) => r.user_id === userId);
-    return { season, ranking, mePosition: meIdx >= 0 ? meIdx + 1 : null };
+    return {
+      season,
+      ranking: toPublicRanking(ranking, userId, !!data.region),
+      mePosition: meIdx >= 0 ? meIdx + 1 : null,
+    };
   });

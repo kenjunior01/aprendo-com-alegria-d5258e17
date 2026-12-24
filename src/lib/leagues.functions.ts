@@ -175,7 +175,8 @@ export const joinWeeklyLeague = createServerFn({ method: "POST" })
     }
 
     // Insere a participação (idempotente via UNIQUE league_id+user_id+child_id).
-    await supabase.from("league_members").insert({
+    // Só o servidor inscreve participantes e bots (sem escrita direta do cliente).
+    await supabaseAdmin.from("league_members").insert({
       league_id: league.id,
       user_id: userId,
       child_id: data.childId ?? null,
@@ -185,7 +186,7 @@ export const joinWeeklyLeague = createServerFn({ method: "POST" })
     });
 
     // Garante pelo menos 5 participantes — preenche com bots calibrados.
-    const { data: members } = await supabase
+    const { data: members } = await supabaseAdmin
       .from("league_members")
       .select("id")
       .eq("league_id", league.id);
@@ -200,7 +201,7 @@ export const joinWeeklyLeague = createServerFn({ method: "POST" })
         // Score inicial moderado — challenge sem ser intransponível.
         score: 10 + Math.floor(Math.random() * 30),
       }));
-      await supabase.from("league_members").insert(bots);
+      await supabaseAdmin.from("league_members").insert(bots);
     }
 
     return { ok: true as const, league };
@@ -258,7 +259,9 @@ export const addLeagueScore = createServerFn({ method: "POST" })
       return { ok: false as const, error: "Pontos acima do possível — jogando ganhas!" };
     }
 
-    await supabase
+    // As pontuações só mudam aqui, depois das validações acima.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin
       .from("league_members")
       .update({
         score: newScore,
@@ -288,7 +291,7 @@ export const addLeagueScore = createServerFn({ method: "POST" })
         playerPoints: data.points,
       });
       if (bump > 0) {
-        await supabase
+        await supabaseAdmin
           .from("league_members")
           .update({ score: (b.score ?? 0) + bump })
           .eq("id", b.id);

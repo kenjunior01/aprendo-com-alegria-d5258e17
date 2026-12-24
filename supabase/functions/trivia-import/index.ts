@@ -122,20 +122,31 @@ ${JSON.stringify(items)}`;
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
-    const {
-      category = "general",
-      difficulty = "easy",
-      count = 25,
-      force = false,
-    } = req.method === "POST"
-      ? await req.json().catch(() => ({}))
-      : Object.fromEntries(new URL(req.url).searchParams);
+    const input =
+      req.method === "POST"
+        ? await req.json().catch(() => ({}))
+        : Object.fromEntries(new URL(req.url).searchParams);
 
-    const catId = CATEGORY_MAP[category] ?? CATEGORY_MAP.general;
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
+    // Só categorias e dificuldades conhecidas chegam à cache partilhada.
+    const category =
+      typeof input.category === "string" && Object.hasOwn(CATEGORY_MAP, input.category)
+        ? input.category
+        : "general";
+    const difficulty = ["easy", "medium", "hard"].includes(input.difficulty)
+      ? (input.difficulty as string)
+      : "easy";
+    const parsedCount = Number(input.count);
+    const count = Number.isFinite(parsedCount) ? Math.min(50, Math.max(1, Math.floor(parsedCount))) : 25;
+
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    // Forçar a substituição da cache é só para o servidor — um utilizador
+    // nunca consegue reescrever perguntas ainda válidas.
+    const force =
+      (input.force === true || input.force === "true") &&
+      req.headers.get("Authorization") === `Bearer ${serviceKey}`;
+
+    const catId = CATEGORY_MAP[category];
+    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey);
 
     // 1) cache lookup
     if (!force) {
@@ -196,7 +207,7 @@ Deno.serve(async (req) => {
     );
   } catch (e) {
     console.error("trivia-import error", e);
-    return new Response(JSON.stringify({ error: String(e), questions: [] }), {
+    return new Response(JSON.stringify({ error: "trivia-unavailable", questions: [] }), {
       status: 200, // 200 + empty so client cai no fallback offline
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

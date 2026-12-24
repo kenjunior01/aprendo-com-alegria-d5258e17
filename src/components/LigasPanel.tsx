@@ -214,7 +214,7 @@ export function LigasPanel({ ageGroup: defaultAgeGroup = "mixed" }: Props) {
               <Ticket className="ml-2 h-5 w-5 text-slate-500" />
               <input
                 value={inviteInput}
-                onChange={(e) => setInviteInput(e.target.value.toUpperCase().slice(0, 8))}
+                onChange={(e) => setInviteInput(e.target.value.toUpperCase().slice(0, 10))}
                 placeholder="CÓDIGO"
                 className="flex-1 bg-transparent text-center font-display text-xl font-bold tracking-[0.2em] outline-none placeholder:text-slate-200"
               />

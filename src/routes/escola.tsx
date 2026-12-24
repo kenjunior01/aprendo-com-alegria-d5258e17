@@ -69,6 +69,7 @@ import { KidLoader } from "@/components/KidLoader";
 import { TeacherContents } from "@/components/TeacherContents";
 import { SchoolTrialCard } from "@/components/SchoolTrialCard";
 import { CheckCircle2, Circle, BookOpenCheck } from "lucide-react";
+import { csvCell } from "@/lib/csv";
 
 export const Route = createFileRoute("/escola")({
   head: () => ({
@@ -296,7 +297,7 @@ function EscolaPage() {
           const v = s.bySubject[sid];
           return v ? [v.sessions, v.accuracy, v.minutes] : [0, 0, 0];
         });
-        return [...base, ...subj].map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",");
+        return [...base, ...subj].map(csvCell).join(",");
       })
       .join("\n");
     const blob = new Blob(["\uFEFF" + header + "\n" + rows], { type: "text/csv;charset=utf-8" });
@@ -324,7 +325,7 @@ function EscolaPage() {
           e.sessions,
           i < 10 ? "sim" : "não",
         ];
-        return cells.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",");
+        return cells.map(csvCell).join(",");
       })
       .join("\n");
     const blob = new Blob(["\uFEFF" + header + "\n" + rows], { type: "text/csv;charset=utf-8" });

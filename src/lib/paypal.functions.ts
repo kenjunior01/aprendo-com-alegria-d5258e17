@@ -127,6 +127,16 @@ export const capturePaypalOrder = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { token, base, env } = await getToken();
+    // Antes de capturar, confirma que a encomenda foi criada por ESTA conta —
+    // ninguém consegue capturar o pagamento de outra pessoa.
+    const pre = await fetch(`${base}/v2/checkout/orders/${data.orderId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const preJson = await pre.json().catch(() => null);
+    const preOwner = String(preJson?.purchase_units?.[0]?.custom_id ?? "").split("|")[0];
+    if (!pre.ok || preOwner !== context.userId) {
+      throw new Error("Pagamento não corresponde a esta conta");
+    }
     const r = await fetch(`${base}/v2/checkout/orders/${data.orderId}/capture`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },

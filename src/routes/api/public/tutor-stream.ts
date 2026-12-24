@@ -18,6 +18,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { tutorUpstreams } from "@/lib/aiProviders.server";
+import { MASCOT_PERSONAS } from "@/lib/mascotPersonas";
 
 interface ChatMsg {
   role: "user" | "assistant";
@@ -221,8 +222,12 @@ export const Route = createFileRoute("/api/public/tutor-stream")({
         }
 
         // ---- Prompt ---------------------------------------------------------
+        // A persona só é aceite se for exatamente uma das mascotes da app —
+        // texto livre nunca entra nas instruções do tutor.
         const persona =
-          typeof body.mascotPersona === "string" ? body.mascotPersona.slice(0, 400) : "";
+          typeof body.mascotPersona === "string" && MASCOT_PERSONAS.includes(body.mascotPersona)
+            ? body.mascotPersona
+            : "";
         const childName = body.childName
           ? body.childName.slice(0, 30).replace(/[^\p{L}\p{N} '-]/gu, "")
           : "";

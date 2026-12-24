@@ -68,8 +68,8 @@ export function ParentLinkPanel({ profile }: { profile: Profile }) {
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
             value={inputCode}
-            onChange={(e) => setInputCode(e.target.value.toUpperCase().slice(0, 6))}
-            placeholder="ABC123"
+            onChange={(e) => setInputCode(e.target.value.toUpperCase().slice(0, 8))}
+            placeholder="ABCD2345"
             className="flex-1 rounded-2xl border-2 border-border bg-background px-4 py-3 text-center font-display text-lg tracking-widest outline-none focus:border-primary"
           />
           <ChunkyButton

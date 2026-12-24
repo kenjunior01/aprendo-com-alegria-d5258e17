@@ -1,5 +1,6 @@
 // Tutor IA conversacional — chat com cadeia de providers (NVIDIA NIM → Lovable Gateway).
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { tutorUpstreams } from "@/lib/aiProviders.server";
 
@@ -22,9 +23,28 @@ Estilo:
 
 Áreas que dominas: Português (leitura, vocabulário), Matemática, Estudo do Meio, Ciências, Cidadania, Inglês (com tradução entre parênteses).`;
 
+// Só papéis de conversa (nunca "system"), tamanhos limitados e nome limpo —
+// o pedido não consegue reescrever as instruções do tutor.
+const TutorInput = z.object({
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().transform((s) => s.slice(0, 1200)),
+      }),
+    )
+    .min(1)
+    .max(40),
+  childName: z
+    .string()
+    .transform((s) => s.slice(0, 30).replace(/[^\p{L}\p{N} '-]/gu, ""))
+    .optional(),
+  childGrade: z.number().int().min(1).max(9).optional(),
+});
+
 export const chatWithTutor = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { messages: ChatMsg[]; childName?: string; childGrade?: number }) => d)
+  .inputValidator((d: unknown) => TutorInput.parse(d))
   .handler(async ({ data }): Promise<{ reply: string; error?: string }> => {
     const upstreams = tutorUpstreams();
     if (upstreams.length === 0) return { reply: "", error: "AI not configured" };

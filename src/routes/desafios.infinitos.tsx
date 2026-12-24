@@ -695,7 +695,7 @@ function RankingCard({
           </li>
         )}
         {rows.slice(0, 8).map((r, i) => (
-          <li key={r.user_id} className="flex items-center gap-2 rounded-2xl bg-muted/40 px-3 py-2">
+          <li key={r.key} className="flex items-center gap-2 rounded-2xl bg-muted/40 px-3 py-2">
             <span
               className={`w-6 text-center font-display text-sm ${i === 0 ? "text-amber-500" : i === 1 ? "text-zinc-400" : i === 2 ? "text-orange-500" : "text-muted-foreground"}`}
             >

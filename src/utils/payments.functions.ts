@@ -2,6 +2,26 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { type StripeEnv, createStripeClient } from "@/lib/stripe.server";
 
+// Só se regressa a páginas da própria app depois do pagamento/portal.
+const ALLOWED_RETURN_HOSTS = [
+  /^kidoz\.online$/,
+  /^www\.kidoz\.online$/,
+  /^aprendo-com-alegria\.lovable\.app$/,
+  /^(id-preview|preview|project)--c39625db-75ca-4ce2-ac38-5fd89a78370c(-dev)?\.lovable\.app$/,
+  /^localhost$/,
+];
+function isAllowedReturnUrl(value: unknown): value is string {
+  if (typeof value !== "string" || value.length > 500) return false;
+  try {
+    // {CHECKOUT_SESSION_ID} é um marcador do Stripe — não afeta a origem.
+    const u = new URL(value.replace("{CHECKOUT_SESSION_ID}", "x"));
+    if (u.protocol !== "https:" && u.hostname !== "localhost") return false;
+    return ALLOWED_RETURN_HOSTS.some((re) => re.test(u.hostname));
+  } catch {
+    return false;
+  }
+}
+
 export const createCheckoutSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(
@@ -14,6 +34,16 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       environment: StripeEnv;
     }) => {
       if (!/^[a-zA-Z0-9_-]+$/.test(data.priceId)) throw new Error("Invalid priceId");
+      if (
+        data.quantity !== undefined &&
+        (!Number.isInteger(data.quantity) || data.quantity < 1 || data.quantity > 5000)
+      ) {
+        throw new Error("Invalid quantity");
+      }
+      if (!isAllowedReturnUrl(data.returnUrl)) throw new Error("Invalid returnUrl");
+      if (data.environment !== "sandbox" && data.environment !== "live") {
+        throw new Error("Invalid environment");
+      }
       return data;
     },
   )
@@ -65,7 +95,7 @@ export const createPortalSession = createServerFn({ method: "POST" })
     const stripe = createStripeClient(data.environment);
     const portal = await stripe.billingPortal.sessions.create({
       customer: sub.stripe_customer_id as string,
-      ...(data.returnUrl && { return_url: data.returnUrl }),
+      ...(isAllowedReturnUrl(data.returnUrl) && { return_url: data.returnUrl }),
     });
     return portal.url;
   });
@@ -153,7 +183,13 @@ export const listUserInvoices = createServerFn({ method: "POST" })
 export const setupProductTaxCodes = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { environment: StripeEnv }) => data)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    // Altera produtos da loja: só administradores.
+    const { data: isAdmin } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (isAdmin !== true) throw new Error("Sem permissão");
     const stripe = createStripeClient(data.environment);
     // txcd_10103001 = Software as a Service (SaaS) — adequado para subscrição educativa digital
     const TAX_CODE = "txcd_10103001";
