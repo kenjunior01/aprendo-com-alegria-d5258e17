@@ -1269,9 +1269,9 @@ function ContentDialog({
   const save = async () => {
     if (!draft.title?.trim()) return toast.error("Título obrigatório");
     if (!draft.type) return toast.error("Tipo obrigatório");
-    let body: Json;
+    let body: NonNullable<Json>;
     try {
-      body = JSON.parse(bodyText || "{}");
+      body = (JSON.parse(bodyText || "{}") ?? {}) as NonNullable<Json>;
     } catch {
       return toast.error("Body não é JSON válido");
     }

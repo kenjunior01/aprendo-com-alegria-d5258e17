@@ -1045,6 +1045,7 @@ export type Database = {
           read_ct: number
         }[]
       }
+      user_league_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

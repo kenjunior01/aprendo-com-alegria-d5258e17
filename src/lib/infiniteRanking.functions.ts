@@ -76,7 +76,10 @@ async function aggregateRanking(
   supabase: SupabaseClient<Database>,
   filter: { since: string; ageGroup?: string | null; region?: string | null },
 ): Promise<RankingRow[]> {
-  let q = supabase
+  // As pontuações só são legíveis pelo próprio (RLS). O ranking é agregado no
+  // servidor com o cliente de serviço e devolve apenas totais por jogador.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  let q = supabaseAdmin
     .from("infinite_scores")
     .select("user_id, score, age_group, region")
     .gte("created_at", filter.since)

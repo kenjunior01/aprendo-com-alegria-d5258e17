@@ -31,7 +31,7 @@ export async function pushInfiniteCloud(): Promise<boolean> {
     const snap: InfiniteCloudSnapshot = { v: 1, savedAt: new Date().toISOString(), ...local };
     const { error } = await supabase
       .from("infinite_progress")
-      .upsert({ user_id: auth.user.id, data: snap as unknown as Json }, { onConflict: "user_id" });
+      .upsert({ user_id: auth.user.id, data: snap as unknown as NonNullable<Json> }, { onConflict: "user_id" });
     return !error;
   } catch {
     return false;

@@ -120,11 +120,16 @@ export const joinWeeklyLeague = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     const today = new Date().toISOString().slice(0, 10);
+    // As ligas só são legíveis pelos seus membros (RLS). Para entrar numa liga
+    // (por código ou escalão) o utilizador ainda não é membro, por isso a
+    // procura/criação corre com o cliente de serviço — o chamador já foi
+    // autenticado pelo middleware.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     let league: LeagueRow | null = null;
 
     if (data.inviteCode) {
-      const { data: byCode } = await supabase
+      const { data: byCode } = await supabaseAdmin
         .from("leagues")
         .select("*")
         .eq("invite_code", data.inviteCode.toUpperCase())
@@ -134,7 +139,7 @@ export const joinWeeklyLeague = createServerFn({ method: "POST" })
       if (!league) return { ok: false as const, error: "Código inválido ou expirado." };
     } else {
       const ageGroup = data.ageGroup ?? ageToGroup(data.childAge);
-      const { data: existing } = await supabase
+      const { data: existing } = await supabaseAdmin
         .from("leagues")
         .select("*")
         .eq("age_group", ageGroup)
@@ -152,7 +157,7 @@ export const joinWeeklyLeague = createServerFn({ method: "POST" })
         if (add === 0) add = 7; // criada à segunda → acaba na próxima
         if (add < 2) add += 7; // criada ao domingo → evita liga de 1-2 dias
         ends.setUTCDate(ends.getUTCDate() + add);
-        const { data: created, error } = await supabase
+        const { data: created, error } = await supabaseAdmin
           .from("leagues")
           .insert({
             name: `Liga ${ageGroup} — semana de ${today}`,
